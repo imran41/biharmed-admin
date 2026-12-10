@@ -35,20 +35,7 @@ export async function GET(req: Request) {
     Date.UTC(nowIst.getUTCFullYear(), nowIst.getUTCMonth(), 1, 0, 0, 0) - istOffsetMs
   );
 
-  const [
-    total,
-    businesses,
-    categories,
-    totalListings,
-    newToday,
-    pendingApproval,
-    approvedListings,
-    rejectedListings,
-    suspendedListings,
-    inactiveListings,
-    deletedListings,
-    listingsThisMonth,
-  ] = await Promise.all([
+  const [total, businesses, categories, summaryRows] = await Promise.all([
     prisma.business.count({ where }),
     prisma.business.findMany({
       where,
@@ -91,20 +78,44 @@ export async function GET(req: Request) {
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
       select: { id: true, name: true, slug: true },
     }),
-    prisma.business.count({ where: { deletedAt: null } }),
-    prisma.business.count({
-      where: { deletedAt: null, registeredAt: { gte: todayStartIst } },
-    }),
-    prisma.business.count({ where: { deletedAt: null, status: "PENDING" } }),
-    prisma.business.count({ where: { deletedAt: null, status: "APPROVED" } }),
-    prisma.business.count({ where: { deletedAt: null, status: "REJECTED" } }),
-    prisma.business.count({ where: { deletedAt: null, status: "SUSPENDED" } }),
-    prisma.business.count({ where: { deletedAt: null, status: "INACTIVE" } }),
-    prisma.business.count({ where: { deletedAt: { not: null } } }),
-    prisma.business.count({
-      where: { deletedAt: null, registeredAt: { gte: monthStartIst } },
-    }),
+    prisma.$queryRaw<
+      {
+        totalListings: number;
+        newToday: number;
+        pendingApproval: number;
+        approvedListings: number;
+        rejectedListings: number;
+        suspendedListings: number;
+        inactiveListings: number;
+        deletedListings: number;
+        listingsThisMonth: number;
+      }[]
+    >`
+      SELECT
+        COUNT(*) FILTER (WHERE "deletedAt" IS NULL)::int AS "totalListings",
+        COUNT(*) FILTER (WHERE "deletedAt" IS NULL AND "registeredAt" >= ${todayStartIst})::int AS "newToday",
+        COUNT(*) FILTER (WHERE "deletedAt" IS NULL AND status = 'PENDING')::int AS "pendingApproval",
+        COUNT(*) FILTER (WHERE "deletedAt" IS NULL AND status = 'APPROVED')::int AS "approvedListings",
+        COUNT(*) FILTER (WHERE "deletedAt" IS NULL AND status = 'REJECTED')::int AS "rejectedListings",
+        COUNT(*) FILTER (WHERE "deletedAt" IS NULL AND status = 'SUSPENDED')::int AS "suspendedListings",
+        COUNT(*) FILTER (WHERE "deletedAt" IS NULL AND status = 'INACTIVE')::int AS "inactiveListings",
+        COUNT(*) FILTER (WHERE "deletedAt" IS NOT NULL)::int AS "deletedListings",
+        COUNT(*) FILTER (WHERE "deletedAt" IS NULL AND "registeredAt" >= ${monthStartIst})::int AS "listingsThisMonth"
+      FROM businesses
+    `,
   ]);
+
+  const summary = summaryRows[0] || {
+    totalListings: 0,
+    newToday: 0,
+    pendingApproval: 0,
+    approvedListings: 0,
+    rejectedListings: 0,
+    suspendedListings: 0,
+    inactiveListings: 0,
+    deletedListings: 0,
+    listingsThisMonth: 0,
+  };
 
   let analytics = null;
   if (includeAnalytics) {
@@ -197,17 +208,7 @@ export async function GET(req: Request) {
     limit,
     totalPages: Math.max(1, Math.ceil(total / limit)),
     categories,
-    summary: {
-      totalListings,
-      newToday,
-      pendingApproval,
-      approvedListings,
-      rejectedListings,
-      suspendedListings,
-      inactiveListings,
-      deletedListings,
-      listingsThisMonth,
-    },
+    summary,
     analytics,
   });
 }
