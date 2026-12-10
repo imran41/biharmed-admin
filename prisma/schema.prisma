@@ -1,0 +1,734 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  BUSINESS_OWNER
+  ADMIN
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum BusinessType {
+  DOCTOR
+  CLINIC
+  HOSPITAL
+  DIAGNOSTIC_CENTRE
+  PATHOLOGY_LAB
+  PHARMACY
+  PHYSIOTHERAPY
+  VETERINARY
+}
+
+enum ListingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+  INACTIVE
+}
+
+enum ListingTier {
+  FREE
+  PREMIUM
+  SPONSORED
+}
+
+enum EnquiryType {
+  ENQUIRY
+  CALLBACK
+  APPOINTMENT
+  WHATSAPP_INTENT
+}
+
+enum InteractionType {
+  FORM
+  CALL_BUTTON_CLICK
+  WHATSAPP_BUTTON_CLICK
+}
+
+enum EnquiryStatus {
+  NEW
+  PENDING
+  CONTACTED
+  FOLLOW_UP_REQUIRED
+  CONVERTED
+  NOT_INTERESTED
+  CLOSED
+  SPAM
+}
+
+enum AppointmentStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  RESCHEDULED
+  COMPLETED
+  CANCELLED_BY_PATIENT
+  CANCELLED_BY_DOCTOR
+  REJECTED
+  NO_SHOW
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  FLAGGED
+  REMOVED
+}
+
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  ANNUAL
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  PENDING
+}
+
+enum PaymentPurpose {
+  SUBSCRIPTION
+  LEAD_PACKAGE
+  SPONSORED_CAMPAIGN
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum SponsoredPlacement {
+  HOMEPAGE_FEATURED
+  SEARCH_TOP
+  CATEGORY_BANNER
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id                String    @id @default(cuid())
+  name              String
+  email             String    @unique
+  phone             String?   @unique
+  passwordHash      String
+  role              UserRole  @default(CUSTOMER)
+  emailVerified     DateTime?
+  phoneVerified     DateTime?
+  otpCode           String?
+  otpExpiresAt      DateTime?
+  isActive          Boolean   @default(true)
+  consentAcceptedAt DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  businessOwner        BusinessOwner?
+  adminUser            AdminUser?
+  enquiries            Enquiry[]
+  reviews              Review[]
+  reviewResponses      ReviewResponse[]
+  payments             Payment[]
+  notifications        Notification[]
+  verificationRequests VerificationRequest[] @relation("SubmittedVerifications")
+  reviewedVerifications VerificationRequest[] @relation("ReviewedVerifications")
+  complaints           Complaint[]
+  auditLogs            AuditLog[]
+  assignedEnquiries    Enquiry[]             @relation("AssignedAdminEnquiries")
+  recordActivities     RecordActivity[]
+
+  @@index([role])
+  @@index([email])
+  @@map("users")
+}
+
+model BusinessOwner {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  companyName        String?
+  panOrGst           String?
+  medicalRegNo       String?
+  verificationStatus VerificationStatus @default(PENDING)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businesses Business[]
+
+  @@map("business_owners")
+}
+
+model AdminUser {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  department  String   @default("Operations")
+  permissions Json     @default("[]")
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("admin_users")
+}
+
+model Location {
+  id        String   @id @default(cuid())
+  country   String   @default("India")
+  state     String
+  city      String
+  area      String
+  locality  String
+  pinCode   String
+  slug      String   @unique
+  latitude  Float?
+  longitude Float?
+  isPopular Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  businesses Business[]
+  branches   BusinessBranch[]
+
+  @@unique([city, locality, pinCode])
+  @@index([city])
+  @@index([pinCode])
+  @@index([locality])
+  @@index([state, city])
+  @@map("locations")
+}
+
+model BusinessCategory {
+  id             String   @id @default(cuid())
+  name           String   @unique
+  slug           String   @unique
+  icon           String   @default("Stethoscope")
+  description    String?
+  parentCategory String?
+  displayOrder   Int      @default(0)
+  isActive       Boolean  @default(true)
+  isPopular      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  businesses        Business[]
+  sponsoredListings SponsoredListing[]
+
+  @@index([isActive, displayOrder])
+  @@map("business_categories")
+}
+
+model Business {
+  id                 String        @id @default(cuid())
+  ownerId            String
+  categoryId         String
+  locationId         String
+  name               String
+  slug               String        @unique
+  businessType       BusinessType
+  description        String
+  logoUrl            String?
+  phone              String
+  whatsappNumber     String?
+  email              String?
+  website            String?
+  socialLinks        Json?
+  addressLine1       String
+  addressLine2       String?
+  landmark           String?
+  latitude           Float?
+  longitude          Float?
+  consultationFeeMin Int?
+  consultationFeeMax Int?
+  isVerified         Boolean       @default(false)
+  isFeatured         Boolean       @default(false)
+  isSponsored        Boolean       @default(false)
+  listingTier        ListingTier   @default(FREE)
+  status             ListingStatus @default(PENDING)
+  averageRating      Float         @default(0)
+  totalReviews       Int           @default(0)
+  profileVisits      Int           @default(0)
+  callClicks         Int           @default(0)
+  whatsappClicks     Int           @default(0)
+  enquiryCount       Int           @default(0)
+  faqs               Json?
+  blockedDates       Json?         // Array of "YYYY-MM-DD" leave/holiday dates
+  registeredAt       DateTime      @default(now())
+  submittedAt        DateTime      @default(now())
+  approvedAt         DateTime?
+  approvedById       String?
+  approvedByName     String?
+  deletedAt          DateTime?
+  deletedById        String?
+  deletedByName      String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  owner                BusinessOwner         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  category             BusinessCategory      @relation(fields: [categoryId], references: [id])
+  location             Location              @relation(fields: [locationId], references: [id])
+  branches             BusinessBranch[]
+  services             BusinessService[]
+  doctors              Doctor[]
+  images               BusinessImage[]
+  hours                BusinessHour[]
+  enquiries            Enquiry[]
+  reviews              Review[]
+  subscriptions        Subscription[]
+  payments             Payment[]
+  sponsoredListings    SponsoredListing[]
+  leadCredit           LeadCredit?
+  verificationRequests VerificationRequest[]
+  complaints           Complaint[]
+  activities           BusinessActivity[]
+
+  @@index([status, isSponsored, isFeatured])
+  @@index([categoryId, locationId])
+  @@index([averageRating])
+  @@index([slug])
+  @@index([registeredAt])
+  @@index([approvedAt])
+  @@index([deletedAt])
+  @@index([ownerId])
+  @@index([updatedAt])
+  @@map("businesses")
+}
+
+model BusinessBranch {
+  id         String   @id @default(cuid())
+  businessId String
+  locationId String
+  branchName String
+  phone      String
+  address    String
+  latitude   Float?
+  longitude  Float?
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  location Location @relation(fields: [locationId], references: [id])
+
+  @@index([businessId])
+  @@map("business_branches")
+}
+
+model BusinessService {
+  id           String  @id @default(cuid())
+  businessId   String
+  name         String
+  description  String?
+  priceMin     Int?
+  priceMax     Int?
+  durationMins Int?
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+  @@map("business_services")
+}
+
+model Doctor {
+  id                 String  @id @default(cuid())
+  businessId         String
+  name               String
+  specialization     String
+  qualification      String
+  experienceYears    Int     @default(0)
+  registrationNumber String?
+  consultationFee    Int?
+  bio                String?
+  photoUrl           String?
+  isVerified         Boolean @default(false)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  enquiries Enquiry[]
+
+  @@index([businessId])
+  @@map("doctors")
+}
+
+model BusinessImage {
+  id         String   @id @default(cuid())
+  businessId String
+  url        String
+  caption    String?
+  isPrimary  Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+  @@map("business_images")
+}
+
+model BusinessHour {
+  id             String  @id @default(cuid())
+  businessId     String
+  dayOfWeek      Int     // 0 = Sunday ... 6 = Saturday
+  openTime       String  // "09:00"
+  closeTime      String  // "13:30" or "21:00"
+  shift2OpenTime String? // Optional evening shift e.g. "17:00"
+  shift2CloseTime String? // Optional evening shift e.g. "20:30"
+  isClosed       Boolean @default(false)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, dayOfWeek])
+  @@map("business_hours")
+}
+
+model Enquiry {
+  id                     String             @id @default(cuid())
+  businessId             String
+  doctorId               String?
+  userId                 String?
+  assignedAdminId        String?
+  customerName           String
+  customerPhone          String
+  customerEmail          String?
+  enquiryType            EnquiryType        @default(ENQUIRY)
+  interactionType        InteractionType    @default(FORM)
+  source                 String             @default("WEBSITE")
+  message                String
+  preferredDate          DateTime?
+  status                 EnquiryStatus      @default(NEW)
+  appointmentStatus      AppointmentStatus?
+  statusChangedAt        DateTime?
+  convertedFromEnquiryId String?
+  ownerNotes             String?
+  adminNotes             String?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  business      Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  doctor        Doctor?          @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  user          User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  assignedAdmin User?            @relation("AssignedAdminEnquiries", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  activities    RecordActivity[]
+
+  @@index([businessId, status])
+  @@index([enquiryType, createdAt])
+  @@index([preferredDate])
+  @@index([status])
+  @@index([appointmentStatus])
+  @@index([doctorId])
+  @@index([assignedAdminId])
+  @@index([createdAt])
+  @@map("enquiries")
+}
+
+model RecordActivity {
+  id              String   @id @default(cuid())
+  enquiryId       String
+  activityType    String
+  description     String
+  performedById   String?
+  performedByName String   @default("System")
+  metadata        Json?
+  createdAt       DateTime @default(now())
+
+  enquiry     Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  performedBy User?   @relation(fields: [performedById], references: [id], onDelete: SetNull)
+
+  @@index([enquiryId, createdAt])
+  @@index([activityType])
+  @@index([performedById])
+  @@index([createdAt])
+  @@map("record_activities")
+}
+
+model Review {
+  id                    String       @id @default(cuid())
+  businessId            String
+  userId                String
+  rating                Int
+  title                 String?
+  comment               String
+  isVerifiedInteraction Boolean      @default(false)
+  status                ReviewStatus @default(PUBLISHED)
+  reportCount           Int          @default(0)
+  reportReason          String?
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  business Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  response ReviewResponse?
+
+  @@unique([businessId, userId])
+  @@index([businessId, status])
+  @@map("reviews")
+}
+
+model ReviewResponse {
+  id           String   @id @default(cuid())
+  reviewId     String   @unique
+  responderId  String
+  responseText String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  review    Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  responder User   @relation(fields: [responderId], references: [id], onDelete: Cascade)
+
+  @@map("review_responses")
+}
+
+model SubscriptionPlan {
+  id                  String       @id @default(cuid())
+  name                String
+  slug                String       @unique
+  tier                ListingTier
+  billingCycle        BillingCycle
+  priceInr            Int
+  leadCreditsIncluded Int          @default(0)
+  maxImages           Int          @default(5)
+  features            Json         @default("[]")
+  isActive            Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+
+  subscriptions Subscription[]
+  entitlements  FeatureEntitlement[]
+
+  @@map("subscription_plans")
+}
+
+model Subscription {
+  id         String             @id @default(cuid())
+  businessId String
+  planId     String
+  status     SubscriptionStatus @default(PENDING)
+  startDate  DateTime
+  endDate    DateTime
+  autoRenew  Boolean            @default(false)
+  createdAt  DateTime           @default(now())
+
+  business Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  plan     SubscriptionPlan @relation(fields: [planId], references: [id])
+  payments Payment[]
+
+  @@index([businessId, status])
+  @@map("subscriptions")
+}
+
+model Payment {
+  id                String         @id @default(cuid())
+  userId            String
+  businessId        String?
+  subscriptionId    String?
+  amountInr         Int
+  currency          String         @default("INR")
+  purpose           PaymentPurpose
+  razorpayOrderId   String         @unique
+  razorpayPaymentId String?
+  razorpaySignature String?
+  status            PaymentStatus  @default(CREATED)
+  metadata          Json?
+  createdAt         DateTime       @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business     Business?     @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([businessId])
+  @@map("payments")
+}
+
+model SponsoredListing {
+  id          String             @id @default(cuid())
+  businessId  String
+  categoryId  String?
+  city        String?
+  placement   SponsoredPlacement
+  startDate   DateTime
+  endDate     DateTime
+  budgetInr   Int
+  impressions Int                @default(0)
+  clicks      Int                @default(0)
+  isActive    Boolean            @default(true)
+  createdAt   DateTime           @default(now())
+
+  business Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  category BusinessCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, placement])
+  @@map("sponsored_listings")
+}
+
+model LeadCredit {
+  id             String   @id @default(cuid())
+  businessId     String   @unique
+  balance        Int      @default(0)
+  totalPurchased Int      @default(0)
+  totalUsed      Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@map("lead_credits")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("INFO")
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+model VerificationRequest {
+  id             String             @id @default(cuid())
+  businessId     String
+  submittedById  String
+  documentType   String             // e.g., "Medical Council Registration", "Clinical Establishment License"
+  documentNumber String
+  documentUrl    String?
+  notes          String?
+  status         VerificationStatus @default(PENDING)
+  reviewedById   String?
+  reviewNotes    String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  submittedBy User     @relation("SubmittedVerifications", fields: [submittedById], references: [id], onDelete: Cascade)
+  reviewedBy  User?    @relation("ReviewedVerifications", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@map("verification_requests")
+}
+
+model Complaint {
+  id              String          @id @default(cuid())
+  businessId      String?
+  reporterId      String?
+  reporterEmail   String
+  subject         String
+  description     String
+  status          ComplaintStatus @default(OPEN)
+  resolutionNotes String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  business Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  reporter User?     @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@map("complaints")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  details    Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model PlatformConfig {
+  id                         String   @id @default("default")
+  freePlanEnabled            Boolean  @default(true)
+  premiumPlanEnabled         Boolean  @default(false)
+  premiumRegistrationEnabled Boolean  @default(false)
+  paymentGatewayEnabled      Boolean  @default(false)
+  premiumFeaturesEnabled     Boolean  @default(false)
+  premiumPriceInr            Int      @default(400)
+  currency                   String   @default("INR")
+  updatedAt                  DateTime @updatedAt
+
+  @@map("platform_configs")
+}
+
+model FeatureFlag {
+  id              String   @id @default(cuid())
+  key             String   @unique
+  name            String
+  description     String?
+  isEnabled       Boolean  @default(false)
+  requiresPremium Boolean  @default(true)
+  updatedAt       DateTime @updatedAt
+
+  @@map("feature_flags")
+}
+
+model FeatureEntitlement {
+  id         String           @id @default(cuid())
+  planId     String
+  featureKey String
+  limitValue Int?
+  isIncluded Boolean          @default(true)
+  plan       SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, featureKey])
+  @@map("feature_entitlements")
+}
+
+model SubscriptionTransaction {
+  id              String   @id @default(cuid())
+  subscriptionId  String?
+  userId          String?
+  eventType       String   // e.g. PAYMENT_CAPTURED, SUBSCRIPTION_RENEWED, SUBSCRIPTION_EXPIRED, PAYMENT_FAILED
+  razorpayEventId String?  @unique
+  amountInr       Int      @default(0)
+  currency        String   @default("INR")
+  status          String
+  rawPayload      Json?
+  createdAt       DateTime @default(now())
+
+  @@index([subscriptionId])
+  @@index([userId])
+  @@map("subscription_transactions")
+}
+
+model BusinessActivity {
+  id             String   @id @default(cuid())
+  businessId     String
+  actionType     String
+  previousStatus String?
+  newStatus      String?
+  description    String
+  actorId        String?
+  actorName      String
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+  @@index([actionType])
+  @@map("business_activities")
+}

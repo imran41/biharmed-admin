@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import { Providers } from "@/components/providers";
+import { AdminNavbar } from "@/components/admin-navbar";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "BiharMed Admin Console",
+  description: "Standalone administration portal for BiharMed Healthcare Directory.",
+  icons: {
+    icon: "/biharmed-icon.png",
+    apple: "/biharmed-icon.png",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} min-h-screen flex flex-col bg-[#F5F7FA] text-[#333333] antialiased`}
+      >
+        <Providers>
+          <AdminNavbar />
+          <main className="flex-1">{children}</main>
+          <footer className="bg-[#28328C] py-4 text-center text-xs text-blue-100">
+            BiharMed Administration Portal • Restricted Access
+          </footer>
+        </Providers>
+      </body>
+    </html>
+  );
+}
