@@ -1,42 +1,40 @@
-import { initializeApp, getApps, cert, getApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
-function getFirebaseAdminApp() {
-  if (getApps().length) {
-    return getApp();
-  }
-  const projectId = process.env.FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
-
-  if (!projectId || !clientEmail || !privateKey) {
-    return null;
-  }
-
-  return initializeApp({
-    credential: cert({
-      projectId,
-      clientEmail,
-      privateKey,
-    }),
-  });
-}
+const FIREBASE_JWKS = createRemoteJWKSet(
+  new URL(
+    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
+  )
+);
 
 export async function verifyFirebaseToken(idToken: string) {
-  const app = getFirebaseAdminApp();
-  if (!app) {
+  const projectId =
+    process.env.FIREBASE_PROJECT_ID ||
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+
+  if (!projectId) {
     throw new Error(
-      "Firebase Admin SDK is not configured. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY."
+      "Firebase project ID is not configured. Set FIREBASE_PROJECT_ID or NEXT_PUBLIC_FIREBASE_PROJECT_ID."
     );
   }
-  const decoded = await getAuth(app).verifyIdToken(idToken);
-  if (!decoded.email) {
+
+  const { payload } = await jwtVerify(idToken, FIREBASE_JWKS, {
+    issuer: `https://securetoken.google.com/${projectId}`,
+    audience: projectId,
+    algorithms: ["RS256"],
+  });
+
+  const uid = typeof payload.sub === "string" ? payload.sub : "";
+  const email = typeof payload.email === "string" ? payload.email : "";
+  if (!uid || !email) {
     return null;
   }
+
   return {
-    uid: decoded.uid,
-    email: decoded.email.toLowerCase(),
-    name: decoded.name || decoded.email.split("@")[0],
-    emailVerified: Boolean(decoded.email_verified),
+    uid,
+    email: email.toLowerCase(),
+    name:
+      (typeof payload.name === "string" && payload.name) ||
+      email.split("@")[0],
+    emailVerified: Boolean(payload.email_verified),
   };
 }
