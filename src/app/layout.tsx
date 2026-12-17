@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { AdminNavbar } from "@/components/admin-navbar";
+import { PwaRegister } from "@/components/pwa-register";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,9 +15,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#28328C",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   title: "BiharMed Admin Console",
   description: "Standalone administration portal for BiharMed Healthcare Directory.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "BiharMed Admin",
+  },
   icons: {
     icon: "/biharmed-icon.png",
     apple: "/biharmed-icon.png",
@@ -34,6 +46,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} min-h-screen flex flex-col bg-[#F5F7FA] text-[#333333] antialiased`}
       >
         <Providers>
+          <PwaRegister />
           <AdminNavbar />
           <main className="flex-1">{children}</main>
           <footer className="bg-[#28328C] py-4 text-center text-xs text-blue-100">
