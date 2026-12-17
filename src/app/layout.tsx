@@ -21,9 +21,28 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+function getAdminBaseUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_APP_URL || "").trim();
+  if (!raw) return "https://admin.biharmed.com";
+  const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(withProto).origin;
+  } catch {
+    return "https://admin.biharmed.com";
+  }
+}
+
 export const metadata: Metadata = {
   title: "BiharMed Admin Console",
   description: "Standalone administration portal for BiharMed Healthcare Directory.",
+  metadataBase: new URL(getAdminBaseUrl()),
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
