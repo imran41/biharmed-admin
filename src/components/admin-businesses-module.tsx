@@ -28,6 +28,7 @@ import {
   AppointmentScheduleModal,
   ScheduleHourItem,
 } from "@/components/appointment-schedule-modal";
+import { EditProfileModal } from "@/components/edit-profile-modal";
 
 interface CategoryOption {
   id: string;
@@ -243,6 +244,7 @@ export function AdminBusinessesModule({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [detailBusiness, setDetailBusiness] = useState<BusinessDetail | null>(null);
   const [scheduleBusiness, setScheduleBusiness] = useState<BusinessDetail | null>(null);
+  const [editProfileBusiness, setEditProfileBusiness] = useState<BusinessDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [confirmDeleteTarget, setConfirmDeleteTarget] = useState<{
     mode: "single" | "bulk" | "permanent";
@@ -1271,6 +1273,13 @@ export function AdminBusinessesModule({
                   <Button
                     size="sm"
                     variant="outline"
+                    onClick={() => setEditProfileBusiness(detailBusiness)}
+                  >
+                    Edit Profile &amp; Address
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
                     onClick={() => setScheduleBusiness(detailBusiness)}
                   >
                     <Clock className="h-3.5 w-3.5" />
@@ -1405,6 +1414,20 @@ export function AdminBusinessesModule({
           </div>
         </div>
       )}
+      {editProfileBusiness && (
+        <EditProfileModal
+          business={editProfileBusiness}
+          onClose={() => setEditProfileBusiness(null)}
+          onSaved={(msg) => {
+            onToast(msg);
+            fetchBusinesses();
+            if (detailBusiness?.id === editProfileBusiness.id) {
+              openDetail(editProfileBusiness.id);
+            }
+          }}
+        />
+      )}
+
       {scheduleBusiness && (
         <AppointmentScheduleModal
           businessId={scheduleBusiness.id}

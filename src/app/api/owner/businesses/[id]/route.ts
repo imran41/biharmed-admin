@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { sanitizeText } from "@/lib/security";
-import { parseGoogleMapsCoords } from "@/lib/utils";
+import { parseGoogleMapsCoords, slugify } from "@/lib/utils";
 
 export async function PATCH(
   req: Request,
@@ -164,10 +164,55 @@ export async function PATCH(
   const nextLat = body.latitude !== undefined ? Number(body.latitude) : parsedCoords?.latitude;
   const nextLng = body.longitude !== undefined ? Number(body.longitude) : parsedCoords?.longitude;
 
+  let resolvedLocationId: string | undefined;
+  if (
+    body.manualLocation &&
+    body.manualLocation.city &&
+    body.manualLocation.locality &&
+    body.manualLocation.pinCode
+  ) {
+    const mState = sanitizeText(String(body.manualLocation.state || "Bihar"));
+    const mCity = sanitizeText(String(body.manualLocation.city));
+    const mDistrict = sanitizeText(String(body.manualLocation.district || mCity));
+    const mLocality = sanitizeText(String(body.manualLocation.locality));
+    const mPin = sanitizeText(String(body.manualLocation.pinCode));
+
+    const existingLoc = await prisma.location.findFirst({
+      where: {
+        state: { equals: mState, mode: "insensitive" },
+        city: { equals: mCity, mode: "insensitive" },
+        locality: { equals: mLocality, mode: "insensitive" },
+        pinCode: mPin,
+      },
+    });
+
+    if (existingLoc) {
+      resolvedLocationId = existingLoc.id;
+    } else {
+      const locSlug = `${slugify(`${mCity}-${mLocality}-${mPin}`)}-${Math.random().toString(36).slice(2, 5)}`;
+      const createdLoc = await prisma.location.create({
+        data: {
+          country: "India",
+          state: mState,
+          city: mCity,
+          area: mDistrict,
+          locality: mLocality,
+          pinCode: mPin,
+          slug: locSlug,
+          ...(nextLat !== undefined ? { latitude: nextLat } : {}),
+          ...(nextLng !== undefined ? { longitude: nextLng } : {}),
+        },
+      });
+      resolvedLocationId = createdLoc.id;
+    }
+  }
+
   // Standard profile fields update
   const updated = await prisma.business.update({
     where: { id },
     data: {
+      ...(body.name ? { name: sanitizeText(body.name) } : {}),
+      ...(resolvedLocationId ? { locationId: resolvedLocationId } : {}),
       ...(body.description ? { description: sanitizeText(body.description) } : {}),
       ...(body.addressLine1 ? { addressLine1: sanitizeText(body.addressLine1) } : {}),
       ...(nextLat !== undefined ? { latitude: nextLat } : {}),
