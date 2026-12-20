@@ -216,6 +216,7 @@ export async function PATCH(
       SUSPENDED: "LISTING_SUSPENDED",
       INACTIVE: "LISTING_INACTIVE",
       PENDING: "LISTING_REVIEWED",
+      NEEDS_REVIEW: "CONTENT_FLAGGED",
     };
     activityEntries.push({
       businessId: id,

@@ -32,6 +32,7 @@ enum BusinessType {
 
 enum ListingStatus {
   PENDING
+  NEEDS_REVIEW
   APPROVED
   REJECTED
   SUSPENDED
@@ -260,6 +261,8 @@ model Business {
   isSponsored        Boolean       @default(false)
   listingTier        ListingTier   @default(FREE)
   status             ListingStatus @default(PENDING)
+  flaggedPhrases     Json?
+  moderationReason   String?
   averageRating      Float         @default(0)
   totalReviews       Int           @default(0)
   profileVisits      Int           @default(0)
@@ -462,7 +465,7 @@ model Review {
   title                 String?
   comment               String
   isVerifiedInteraction Boolean      @default(false)
-  status                ReviewStatus @default(PUBLISHED)
+  status                ReviewStatus @default(PENDING)
   reportCount           Int          @default(0)
   reportReason          String?
   createdAt             DateTime     @default(now())
@@ -629,6 +632,7 @@ model Complaint {
   businessId      String?
   reporterId      String?
   reporterEmail   String
+  category        String          @default("OTHER")
   subject         String
   description     String
   status          ComplaintStatus @default(OPEN)
@@ -673,6 +677,7 @@ model PlatformConfig {
   grievanceOfficerEmail      String   @default("grievance@biharmed.com")
   grievanceResponseTime      String   @default("Within 48 business hours")
   analyticsEnabled           Boolean  @default(false)
+  contentBlocklist           Json?
   updatedAt                  DateTime @updatedAt
 
   @@map("platform_configs")
