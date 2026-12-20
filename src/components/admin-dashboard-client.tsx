@@ -15,6 +15,7 @@ import {
   FileCheck,
   MapPin,
   Star,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ import {
   ReportsAnalyticsPanel,
 } from "./admin-enquiries-module";
 import { AdminBusinessesModule } from "./admin-businesses-module";
+import { AdminUsersModule } from "./admin-users-module";
 
 interface AdminBusiness {
   id: string;
@@ -142,6 +144,7 @@ export function AdminDashboardClient() {
     | "verifications"
     | "taxonomy"
     | "reviews"
+    | "users"
     | "payments"
   >("overview");
   const [enqStats, setEnqStats] = useState<Parameters<typeof AdminOverviewCards>[0]["stats"]>(null);
@@ -412,6 +415,7 @@ export function AdminDashboardClient() {
     { id: "verifications", label: `Verifications (${verifications.length})`, icon: FileCheck },
     { id: "taxonomy", label: "Categories & Locations", icon: MapPin },
     { id: "reviews", label: `Review Moderation (${reviews.length})`, icon: Star },
+    { id: "users", label: "Users & Roles", icon: Users },
     { id: "payments", label: "Payments & Audit Logs", icon: ShieldCheck },
   ] as const;
 
@@ -502,6 +506,8 @@ export function AdminDashboardClient() {
           {tab === "activity_logs" && <ActivityLogsPanel stats={enqStats} />}
 
           {tab === "reports" && <ReportsAnalyticsPanel stats={enqStats} />}
+
+          {tab === "users" && <AdminUsersModule onToast={notify} />}
 
       {tab === "listings" && (
         <div className="space-y-4">
