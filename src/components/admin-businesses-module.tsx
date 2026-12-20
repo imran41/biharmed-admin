@@ -284,7 +284,10 @@ export function AdminBusinessesModule({
       const sp = buildQueryParams();
       sp.set("includeAnalytics", showAnalytics ? "true" : "false");
       const res = await fetch(`/api/admin/businesses?${sp.toString()}`);
-      const data = await res.json();
+      const contentType = res.headers.get("content-type") || "";
+      const data = contentType.includes("application/json")
+        ? await res.json()
+        : { error: `Server returned HTTP ${res.status}` };
       if (!res.ok) {
         onToast(data.error || "Failed to load business listings");
       } else {

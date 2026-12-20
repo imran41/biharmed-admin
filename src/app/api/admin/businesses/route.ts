@@ -8,10 +8,11 @@ import {
 import { formatDateIST } from "@/lib/admin-enquiries";
 
 export async function GET(req: Request) {
-  const authCheck = await requireRole(["ADMIN"]);
-  if (authCheck.error || !authCheck.session) {
-    return NextResponse.json({ error: authCheck.error }, { status: authCheck.status });
-  }
+  try {
+    const authCheck = await requireRole(["ADMIN"]);
+    if (authCheck.error || !authCheck.session) {
+      return NextResponse.json({ error: authCheck.error }, { status: authCheck.status });
+    }
 
   const { searchParams } = new URL(req.url);
   const page = Math.max(1, Number(searchParams.get("page") || 1));
@@ -211,4 +212,11 @@ export async function GET(req: Request) {
     summary,
     analytics,
   });
+  } catch (err) {
+    console.error("Admin businesses GET error:", err);
+    return NextResponse.json(
+      { error: "Failed to load business listings from database" },
+      { status: 500 }
+    );
+  }
 }
