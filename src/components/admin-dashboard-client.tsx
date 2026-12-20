@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatINR, BIHAR_DISTRICTS } from "@/lib/utils";
+import { INDIA_STATES, INDIA_DISTRICTS_BY_STATE } from "@/lib/india-locations";
 import {
   ActivityLogsPanel,
   AdminOverviewCards,
@@ -184,8 +185,9 @@ export function AdminDashboardClient() {
   const [bizCatId, setBizCatId] = useState("");
   const [bizLocMode, setBizLocMode] = useState<"MANUAL" | "SAVED">("MANUAL");
   const [bizLocId, setBizLocId] = useState("");
-  const [bizState] = useState("Bihar");
-  const [bizCity, setBizCity] = useState<string>("Patna");
+  const [bizState, setBizState] = useState("Bihar");
+  const [bizDistrict, setBizDistrict] = useState("Patna");
+  const [bizCity, setBizCity] = useState<string>("");
   const [bizLocality, setBizLocality] = useState("");
   const [bizPinCode, setBizPinCode] = useState("");
   const [bizPhone, setBizPhone] = useState("");
@@ -266,7 +268,7 @@ export function AdminDashboardClient() {
           ? {
               manualLocation: {
                 state: bizState,
-                city: bizCity,
+                city: bizCity.trim() || bizDistrict,
                 locality: bizLocality,
                 pinCode: bizPinCode,
               },
@@ -553,20 +555,38 @@ export function AdminDashboardClient() {
                   </div>
 
                   {bizLocMode === "MANUAL" ? (
-                    <div className="sm:col-span-2 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#F5F7FA] p-3 sm:grid-cols-4">
-                      <Input readOnly value={bizState} className="bg-slate-100 font-semibold text-[#28328C]" />
+                    <div className="sm:col-span-2 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#F5F7FA] p-3 sm:grid-cols-5">
                       <select
                         required
-                        value={bizCity}
-                        onChange={(e) => setBizCity(e.target.value)}
+                        value={bizState}
+                        onChange={(e) => {
+                          const nextState = e.target.value;
+                          setBizState(nextState);
+                          setBizDistrict(INDIA_DISTRICTS_BY_STATE[nextState]?.[0] || "");
+                        }}
                         className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"
                       >
-                        <option value="">Select Bihar District *</option>
-                        {BIHAR_DISTRICTS.map((d) => (
-                          <option key={d} value={d}>{d}</option>
+                        {INDIA_STATES.map((st) => (
+                          <option key={st} value={st}>{st}</option>
                         ))}
                       </select>
-                      <Input required placeholder="Locality / Area *" value={bizLocality} onChange={(e) => setBizLocality(e.target.value)} />
+                      {INDIA_DISTRICTS_BY_STATE[bizState]?.length ? (
+                        <select
+                          required
+                          value={bizDistrict}
+                          onChange={(e) => setBizDistrict(e.target.value)}
+                          className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                        >
+                          <option value="">Select District *</option>
+                          {INDIA_DISTRICTS_BY_STATE[bizState].map((d) => (
+                            <option key={d} value={d}>{d}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <Input required placeholder="District *" value={bizDistrict} onChange={(e) => setBizDistrict(e.target.value)} />
+                      )}
+                      <Input required placeholder="City / Town *" value={bizCity} onChange={(e) => setBizCity(e.target.value)} />
+                      <Input required placeholder="Area / Locality *" value={bizLocality} onChange={(e) => setBizLocality(e.target.value)} />
                       <Input required placeholder="PIN Code (e.g. 800001) *" value={bizPinCode} onChange={(e) => setBizPinCode(e.target.value)} />
                     </div>
                   ) : (
