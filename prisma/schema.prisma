@@ -80,6 +80,11 @@ enum AppointmentStatus {
   NO_SHOW
 }
 
+enum AppointmentMode {
+  IN_PERSON
+  TELEMEDICINE
+}
+
 enum ReviewStatus {
   PENDING
   PUBLISHED
@@ -407,6 +412,7 @@ model Enquiry {
   customerPhone          String
   customerEmail          String?
   enquiryType            EnquiryType        @default(ENQUIRY)
+  mode                   AppointmentMode?   @default(IN_PERSON)
   interactionType        InteractionType    @default(FORM)
   source                 String             @default("WEBSITE")
   message                String
