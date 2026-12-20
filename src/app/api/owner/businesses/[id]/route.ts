@@ -134,6 +134,32 @@ export async function PATCH(
     return NextResponse.json({ blockedDates: updated.blockedDates });
   }
 
+  if (body.action === "UPDATE_SLOT_DURATION") {
+    const mins = Math.round(Number(body.slotDurationMinutes));
+    if (!Number.isFinite(mins) || mins < 5 || mins > 120) {
+      return NextResponse.json(
+        { error: "Slot duration must be between 5 and 120 minutes." },
+        { status: 400 }
+      );
+    }
+    const existingSocial =
+      business.socialLinks &&
+      typeof business.socialLinks === "object" &&
+      !Array.isArray(business.socialLinks)
+        ? (business.socialLinks as Record<string, unknown>)
+        : {};
+    await prisma.business.update({
+      where: { id },
+      data: {
+        socialLinks: {
+          ...existingSocial,
+          slotDurationMinutes: mins,
+        },
+      },
+    });
+    return NextResponse.json({ slotDurationMinutes: mins });
+  }
+
   const parsedCoords = parseGoogleMapsCoords(body.googleMapsUrl);
   const nextLat = body.latitude !== undefined ? Number(body.latitude) : parsedCoords?.latitude;
   const nextLng = body.longitude !== undefined ? Number(body.longitude) : parsedCoords?.longitude;

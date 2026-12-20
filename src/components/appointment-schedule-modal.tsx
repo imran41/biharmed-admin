@@ -49,6 +49,7 @@ export function AppointmentScheduleModal({
   businessName,
   initialHours,
   initialBlockedDates,
+  initialSlotDuration,
   onClose,
   onSaved,
 }: {
@@ -56,6 +57,7 @@ export function AppointmentScheduleModal({
   businessName: string;
   initialHours?: ScheduleHourItem[];
   initialBlockedDates?: string[] | null;
+  initialSlotDuration?: number | null;
   onClose: () => void;
   onSaved: (msg: string) => void;
 }) {
@@ -64,6 +66,11 @@ export function AppointmentScheduleModal({
   );
   const [blockedDates, setBlockedDates] = useState<string[]>(() =>
     Array.isArray(initialBlockedDates) ? [...initialBlockedDates].sort() : []
+  );
+  const [slotDuration, setSlotDuration] = useState<number>(
+    initialSlotDuration && initialSlotDuration >= 5 && initialSlotDuration <= 120
+      ? initialSlotDuration
+      : 15
   );
   const [newBlockedDate, setNewBlockedDate] = useState("");
   const [saving, setSaving] = useState(false);
@@ -107,7 +114,7 @@ export function AppointmentScheduleModal({
   async function handleSave() {
     setSaving(true);
     try {
-      const [hRes, dRes] = await Promise.all([
+      const [hRes, dRes, sRes] = await Promise.all([
         fetch(`/api/owner/businesses/${businessId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -118,12 +125,20 @@ export function AppointmentScheduleModal({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "UPDATE_BLOCKED_DATES", blockedDates }),
         }),
+        fetch(`/api/owner/businesses/${businessId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "UPDATE_SLOT_DURATION",
+            slotDurationMinutes: slotDuration,
+          }),
+        }),
       ]);
-      if (!hRes.ok || !dRes.ok) {
+      if (!hRes.ok || !dRes.ok || !sRes.ok) {
         onSaved("Failed to save appointment schedule");
         return;
       }
-      onSaved("Appointment days, dates & timings updated!");
+      onSaved("Appointment days, dates, timings & slot duration updated!");
       onClose();
     } finally {
       setSaving(false);
@@ -147,11 +162,45 @@ export function AppointmentScheduleModal({
         </div>
 
         <div className="mt-4 space-y-5">
+          {/* Slot Duration Control */}
+          <div className="rounded-xl border border-slate-200 bg-[#F5F7FA] p-4 space-y-2.5">
+            <h3 className="text-sm font-semibold text-slate-800">
+              Slot Duration per Appointment (Default: 15 minutes)
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              {[5, 10, 15, 20, 30, 45, 60].map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  onClick={() => setSlotDuration(mins)}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                    slotDuration === mins
+                      ? "border-[#14BEF0] bg-[#14BEF0] text-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {mins} min{mins === 15 ? " (Default)" : ""}
+                </button>
+              ))}
+              <div className="flex items-center gap-1.5 ml-auto">
+                <span className="text-xs text-slate-600">Custom (min):</span>
+                <Input
+                  type="number"
+                  min={5}
+                  max={120}
+                  value={slotDuration}
+                  onChange={(e) => setSlotDuration(Math.max(5, Math.min(120, Number(e.target.value || 15))))}
+                  className="h-8 w-20 bg-white text-xs"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Weekly Days & Shift Times */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-800">
-                1. Weekly Working Days &amp; Shift Timings (5-min slots generated automatically)
+                1. Weekly Working Days &amp; Shift Timings ({slotDuration}-min slots generated automatically)
               </h3>
               <Button
                 type="button"

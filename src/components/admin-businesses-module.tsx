@@ -104,6 +104,7 @@ interface BusinessDetail extends AdminBusinessRow {
   consultationFeeMax: number | null;
   hours?: ScheduleHourItem[];
   blockedDates?: string[] | null;
+  socialLinks?: Record<string, unknown> | null;
   services: { id: string; name: string; priceMin: number | null }[];
   branches: {
     id: string;
@@ -1410,6 +1411,11 @@ export function AdminBusinessesModule({
           businessName={scheduleBusiness.name}
           initialHours={scheduleBusiness.hours}
           initialBlockedDates={scheduleBusiness.blockedDates}
+          initialSlotDuration={
+            scheduleBusiness.socialLinks?.slotDurationMinutes
+              ? Number(scheduleBusiness.socialLinks.slotDurationMinutes)
+              : 15
+          }
           onClose={() => setScheduleBusiness(null)}
           onSaved={(msg) => {
             onToast(msg);
