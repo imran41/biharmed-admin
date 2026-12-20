@@ -105,6 +105,8 @@ export async function PATCH(
         update: {
           openTime: String(h.openTime),
           closeTime: String(h.closeTime),
+          shift2OpenTime: h.shift2OpenTime ? String(h.shift2OpenTime) : null,
+          shift2CloseTime: h.shift2CloseTime ? String(h.shift2CloseTime) : null,
           isClosed: Boolean(h.isClosed),
         },
         create: {
@@ -112,11 +114,24 @@ export async function PATCH(
           dayOfWeek: Number(h.dayOfWeek),
           openTime: String(h.openTime),
           closeTime: String(h.closeTime),
+          shift2OpenTime: h.shift2OpenTime ? String(h.shift2OpenTime) : null,
+          shift2CloseTime: h.shift2CloseTime ? String(h.shift2CloseTime) : null,
           isClosed: Boolean(h.isClosed),
         },
       });
     }
     return NextResponse.json({ updated: true });
+  }
+
+  if (body.action === "UPDATE_BLOCKED_DATES" && Array.isArray(body.blockedDates)) {
+    const cleanDates = body.blockedDates
+      .map(String)
+      .filter((d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    const updated = await prisma.business.update({
+      where: { id },
+      data: { blockedDates: cleanDates },
+    });
+    return NextResponse.json({ blockedDates: updated.blockedDates });
   }
 
   const parsedCoords = parseGoogleMapsCoords(body.googleMapsUrl);

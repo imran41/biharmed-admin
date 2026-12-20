@@ -24,6 +24,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { BIHAR_DISTRICTS } from "@/lib/utils";
+import {
+  AppointmentScheduleModal,
+  ScheduleHourItem,
+} from "@/components/appointment-schedule-modal";
 
 interface CategoryOption {
   id: string;
@@ -98,6 +102,8 @@ interface BusinessDetail extends AdminBusinessRow {
   website: string | null;
   consultationFeeMin: number | null;
   consultationFeeMax: number | null;
+  hours?: ScheduleHourItem[];
+  blockedDates?: string[] | null;
   services: { id: string; name: string; priceMin: number | null }[];
   branches: {
     id: string;
@@ -235,6 +241,7 @@ export function AdminBusinessesModule({
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [detailBusiness, setDetailBusiness] = useState<BusinessDetail | null>(null);
+  const [scheduleBusiness, setScheduleBusiness] = useState<BusinessDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [confirmDeleteTarget, setConfirmDeleteTarget] = useState<{
     mode: "single" | "bulk" | "permanent";
@@ -1260,6 +1267,14 @@ export function AdminBusinessesModule({
                     <Sparkles className="h-3.5 w-3.5" />
                     {detailBusiness.isFeatured ? "Unfeature" : "Feature"}
                   </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setScheduleBusiness(detailBusiness)}
+                  >
+                    <Clock className="h-3.5 w-3.5" />
+                    Set Appointment Days, Dates &amp; Times
+                  </Button>
                   {onListingDetailAction && (
                     <>
                       <Button
@@ -1388,6 +1403,21 @@ export function AdminBusinessesModule({
             )}
           </div>
         </div>
+      )}
+      {scheduleBusiness && (
+        <AppointmentScheduleModal
+          businessId={scheduleBusiness.id}
+          businessName={scheduleBusiness.name}
+          initialHours={scheduleBusiness.hours}
+          initialBlockedDates={scheduleBusiness.blockedDates}
+          onClose={() => setScheduleBusiness(null)}
+          onSaved={(msg) => {
+            onToast(msg);
+            if (detailBusiness?.id === scheduleBusiness.id) {
+              openDetail(scheduleBusiness.id);
+            }
+          }}
+        />
       )}
     </div>
   );

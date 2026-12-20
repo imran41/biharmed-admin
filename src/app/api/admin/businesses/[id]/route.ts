@@ -28,6 +28,7 @@ export async function GET(
       },
       doctors: true,
       services: true,
+      hours: { orderBy: { dayOfWeek: "asc" } },
       branches: { include: { location: true } },
       verificationRequests: { orderBy: { createdAt: "desc" } },
       activities: { orderBy: { createdAt: "desc" } },
