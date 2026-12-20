@@ -136,9 +136,10 @@ model User {
   phoneVerified     DateTime?
   otpCode           String?
   otpExpiresAt      DateTime?
-  isActive          Boolean   @default(true)
-  consentAcceptedAt DateTime?
-  createdAt         DateTime  @default(now())
+  isActive             Boolean   @default(true)
+  consentAcceptedAt    DateTime?
+  acceptedLegalVersion String?
+  createdAt            DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
   businessOwner        BusinessOwner?
@@ -668,6 +669,10 @@ model PlatformConfig {
   premiumFeaturesEnabled     Boolean  @default(false)
   premiumPriceInr            Int      @default(400)
   currency                   String   @default("INR")
+  grievanceOfficerName       String   @default("Grievance Officer (Draft)")
+  grievanceOfficerEmail      String   @default("grievance@biharmed.com")
+  grievanceResponseTime      String   @default("Within 48 business hours")
+  analyticsEnabled           Boolean  @default(false)
   updatedAt                  DateTime @updatedAt
 
   @@map("platform_configs")
@@ -731,4 +736,55 @@ model BusinessActivity {
   @@index([businessId, createdAt])
   @@index([actionType])
   @@map("business_activities")
+}
+
+model ConsentRecord {
+  id                String   @id @default(cuid())
+  userId            String?
+  subjectIdentifier String?
+  purpose           String   // BOOKING | REMINDERS | MARKETING | GUARDIAN_CONSENT
+  textVersion       String
+  language          String   @default("en+hi")
+  ipHash            String?
+  status            String   @default("GIVEN") // GIVEN | WITHDRAWN
+  isMinor           Boolean  @default(false)
+  isGuardianConsent Boolean  @default(false)
+  guardianName      String?
+  createdAt         DateTime @default(now())
+
+  @@index([userId, purpose, createdAt])
+  @@index([subjectIdentifier])
+  @@map("consent_records")
+}
+
+model DataDeletionRequest {
+  id                   String   @id @default(cuid())
+  userId               String?
+  userEmail            String
+  status               String   @default("PENDING") // PENDING | IN_PROGRESS | DONE
+  reason               String?
+  expectedCompletionAt DateTime
+  processedById        String?
+  processedByName      String?
+  resolutionNotes      String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@map("data_deletion_requests")
+}
+
+model LegalDocument {
+  id          String   @id @default(cuid())
+  slug        String   @unique // privacy | terms | medical-disclaimer | refund-policy | grievance-redressal
+  title       String
+  version     String   @default("1.0-draft")
+  content     String
+  isDraft     Boolean  @default(true)
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("legal_documents")
 }

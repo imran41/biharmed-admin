@@ -65,6 +65,19 @@ export function verifyRazorpaySignature(
   );
 }
 
+export function hashIp(ip: string | null | undefined): string | null {
+  if (!ip || ip === "unknown") return null;
+  const salt = process.env.AUTH_SECRET || "biharmed-ip-salt";
+  return crypto.createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
+}
+
+export function maskPhone(phone: string | null | undefined): string {
+  if (!phone) return "";
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length <= 4) return "****";
+  return `${"*".repeat(Math.max(4, digits.length - 4))}${digits.slice(-4)}`;
+}
+
 export async function logAudit(params: {
   actorId?: string | null;
   action: string;
@@ -81,7 +94,7 @@ export async function logAudit(params: {
         entityType: params.entityType,
         entityId: params.entityId,
         details: (params.details ?? {}) as Prisma.InputJsonValue,
-        ipAddress: params.ipAddress ?? null,
+        ipAddress: hashIp(params.ipAddress),
       },
     });
   } catch (err) {

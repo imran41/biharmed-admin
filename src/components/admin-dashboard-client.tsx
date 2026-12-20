@@ -16,6 +16,7 @@ import {
   MapPin,
   Star,
   Users,
+  Scale,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +32,7 @@ import {
 } from "./admin-enquiries-module";
 import { AdminBusinessesModule } from "./admin-businesses-module";
 import { AdminUsersModule } from "./admin-users-module";
+import { AdminComplianceModule } from "./admin-compliance-module";
 
 interface AdminBusiness {
   id: string;
@@ -146,6 +148,7 @@ export function AdminDashboardClient() {
     | "reviews"
     | "users"
     | "payments"
+    | "compliance"
   >("overview");
   const [enqStats, setEnqStats] = useState<Parameters<typeof AdminOverviewCards>[0]["stats"]>(null);
   const [businesses, setBusinesses] = useState<AdminBusiness[]>([]);
@@ -417,6 +420,7 @@ export function AdminDashboardClient() {
     { id: "reviews", label: `Review Moderation (${reviews.length})`, icon: Star },
     { id: "users", label: "Users & Roles", icon: Users },
     { id: "payments", label: "Payments & Audit Logs", icon: ShieldCheck },
+    { id: "compliance", label: "Privacy & Legal (DPDP)", icon: Scale },
   ] as const;
 
   return (
@@ -508,6 +512,8 @@ export function AdminDashboardClient() {
           {tab === "reports" && <ReportsAnalyticsPanel stats={enqStats} />}
 
           {tab === "users" && <AdminUsersModule onToast={notify} />}
+
+          {tab === "compliance" && <AdminComplianceModule onToast={notify} />}
 
       {tab === "listings" && (
         <div className="space-y-4">

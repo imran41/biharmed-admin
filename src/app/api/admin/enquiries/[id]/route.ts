@@ -39,6 +39,16 @@ export async function GET(
     return NextResponse.json({ error: "Record not found" }, { status: 404 });
   }
 
+  if (authCheck.session?.user?.id) {
+    await logAudit({
+      actorId: authCheck.session.user.id,
+      action: "ADMIN_VIEW_PATIENT_CONTACT",
+      entityType: "ENQUIRY",
+      entityId: id,
+      details: { businessId: record.businessId },
+    });
+  }
+
   return NextResponse.json({ record });
 }
 
