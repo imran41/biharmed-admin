@@ -222,9 +222,9 @@ export function AdminComplianceModule({ onToast }: Props) {
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 flex items-start gap-3">
         <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700 mt-0.5" />
         <div>
-          <p className="font-semibold">[DRAFT - needs lawyer review] Privacy &amp; DPDP Act 2023 Readiness Controls</p>
+          <p className="font-semibold">Privacy &amp; DPDP Act 2023 Compliance Controls</p>
           <p className="text-xs text-amber-800 mt-0.5">
-            All legal policies and consent wording are drafts pending legal review. Never claim full statutory compliance in public copy until approved by counsel.
+            Manage Grievance Officer details, analytics cookie notice, data deletion requests, and versioned legal policies.
           </p>
         </div>
       </div>
@@ -478,7 +478,7 @@ export function AdminComplianceModule({ onToast }: Props) {
               onChange={(e) => setDocIsDraft(e.target.checked)}
               className="h-4 w-4 rounded border-gray-300 text-[#28328C]"
             />
-            <span>Show &ldquo;[DRAFT - needs lawyer review]&rdquo; banner on public page</span>
+            <span>Mark document as draft</span>
           </label>
 
           <button

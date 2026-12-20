@@ -790,9 +790,9 @@ model LegalDocument {
   id          String   @id @default(cuid())
   slug        String   @unique // privacy | terms | medical-disclaimer | refund-policy | grievance-redressal
   title       String
-  version     String   @default("1.0-draft")
+  version     String   @default("1.0")
   content     String
-  isDraft     Boolean  @default(true)
+  isDraft     Boolean  @default(false)
   updatedById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

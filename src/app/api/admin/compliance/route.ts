@@ -63,9 +63,9 @@ export async function GET() {
       id: `default-${slug}`,
       slug,
       title: DEFAULT_LEGAL_TITLES[slug] || slug,
-      version: "1.0-draft",
-      content: `[DRAFT - needs lawyer review]\n\nPlease edit and save the ${DEFAULT_LEGAL_TITLES[slug] || slug} content from this Admin Compliance panel.`,
-      isDraft: true,
+      version: "1.0",
+      content: `Please edit and save the ${DEFAULT_LEGAL_TITLES[slug] || slug} content from this Admin Compliance panel.`,
+      isDraft: false,
       publishedAt: new Date(),
       updatedById: null,
       createdAt: new Date(),
@@ -174,7 +174,7 @@ export async function PATCH(request: NextRequest) {
         return NextResponse.json({ error: "Invalid legal document slug" }, { status: 400 });
       }
       const title = sanitizeText(String(body.title || DEFAULT_LEGAL_TITLES[slug] || slug)).slice(0, 200);
-      const version = sanitizeText(String(body.version || "1.0-draft")).slice(0, 40);
+      const version = sanitizeText(String(body.version || "1.0")).slice(0, 40);
       const content = String(body.content || "").trim();
       const isDraft = body.isDraft !== false;
 
