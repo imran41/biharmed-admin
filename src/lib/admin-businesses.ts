@@ -148,14 +148,14 @@ export interface ExportableBusiness {
   updatedAt: Date;
   category: { name: string };
   location: { city: string; locality: string; state: string; pinCode: string };
-  owner?: { user: { name: string } } | null;
+  owner?: { companyName?: string | null; user: { name: string } } | null;
   doctors: { name: string; specialization: string }[];
 }
 
 export const BUSINESS_EXPORT_HEADERS = [
   "Business ID",
   "Doctor Name",
-  "Clinic / Hospital Name",
+  "Clinic / Hospital / Health Center Name",
   "Category",
   "Specialization",
   "Phone Number",
@@ -176,7 +176,13 @@ export function formatBusinessExportValues(b: ExportableBusiness): string[] {
   const doctorNames =
     b.doctors.length > 0
       ? b.doctors.map((d) => d.name).join("; ")
-      : b.owner?.user?.name || b.name;
+      : b.owner?.user?.name || (b.businessType === "DOCTOR" ? b.name : "—");
+  const facilityName =
+    b.owner?.companyName && b.owner.companyName !== doctorNames
+      ? b.owner.companyName
+      : b.businessType === "DOCTOR" && b.name === doctorNames
+        ? "Independent Practice"
+        : b.name;
   const specializations =
     b.doctors.length > 0
       ? Array.from(new Set(b.doctors.map((d) => d.specialization))).join("; ")
@@ -185,7 +191,7 @@ export function formatBusinessExportValues(b: ExportableBusiness): string[] {
   return [
     b.id,
     doctorNames,
-    b.name,
+    facilityName,
     b.category.name,
     specializations,
     b.phone,

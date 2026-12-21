@@ -816,15 +816,6 @@ export function AdminBusinessesModule({
                     />
                   </th>
                   <th className="p-3 font-semibold">Listing ID</th>
-                  <th className="p-3 font-semibold">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("registeredAt")}
-                      className="inline-flex items-center gap-1 hover:text-[#28328C]"
-                    >
-                      Date (IST) <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
                   <th className="p-3 font-semibold">Doctor Name</th>
                   <th className="p-3 font-semibold">
                     <button
@@ -838,6 +829,15 @@ export function AdminBusinessesModule({
                   <th className="p-3 font-semibold">Category & Specialization</th>
                   <th className="p-3 font-semibold">Contact & Email</th>
                   <th className="p-3 font-semibold">City / District</th>
+                  <th className="p-3 font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort("registeredAt")}
+                      className="inline-flex items-center gap-1 hover:text-[#28328C]"
+                    >
+                      Registration Date (IST) <ArrowUpDown className="h-3 w-3" />
+                    </button>
+                  </th>
                   <th className="p-3 font-semibold">
                     <button
                       type="button"
@@ -878,11 +878,13 @@ export function AdminBusinessesModule({
                     const doctorNames =
                       b.doctors.length > 0
                         ? b.doctors.map((d) => d.name).join(", ")
-                        : b.owner?.user?.name || b.name;
+                        : b.owner?.user?.name || (b.businessType === "DOCTOR" ? b.name : "—");
                     const facilityName =
-                      b.businessType === "DOCTOR" && b.owner?.companyName
+                      b.owner?.companyName && b.owner.companyName !== doctorNames
                         ? b.owner.companyName
-                        : b.name;
+                        : b.businessType === "DOCTOR" && b.name === doctorNames
+                          ? "Independent Practice"
+                          : b.name;
                     const specs =
                       b.doctors.length > 0
                         ? Array.from(
@@ -908,9 +910,6 @@ export function AdminBusinessesModule({
                             {b.id.slice(0, 10)}…
                           </button>
                         </td>
-                        <td className="p-3 whitespace-nowrap text-slate-700">
-                          {formatIST(b.registeredAt)}
-                        </td>
                         <td className="p-3 font-medium text-slate-800">{doctorNames}</td>
                         <td className="p-3">
                           <button
@@ -920,6 +919,9 @@ export function AdminBusinessesModule({
                           >
                             {facilityName}
                           </button>
+                          <div className="text-[10px] uppercase tracking-wide text-slate-400">
+                            {b.businessType.replace(/_/g, " ")}
+                          </div>
                           <div className="mt-0.5 flex flex-wrap gap-1">
                             {b.isVerified && (
                               <Badge variant="success" className="text-[10px]">
@@ -955,6 +957,9 @@ export function AdminBusinessesModule({
                           <div className="text-[11px] text-slate-500">
                             {b.location.locality} ({b.location.pinCode})
                           </div>
+                        </td>
+                        <td className="p-3 whitespace-nowrap text-slate-700">
+                          {formatIST(b.registeredAt)}
                         </td>
                         <td className="p-3 whitespace-nowrap">
                           {b.approvedAt ? (
