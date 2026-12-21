@@ -877,9 +877,7 @@ export function AdminBusinessesModule({
                     const doctorNames =
                       b.doctors.length > 0
                         ? b.doctors.map((d) => d.name).join(", ")
-                        : b.businessType === "DOCTOR"
-                          ? b.name
-                          : "—";
+                        : b.owner?.user?.name || b.name;
                     const specs =
                       b.doctors.length > 0
                         ? Array.from(

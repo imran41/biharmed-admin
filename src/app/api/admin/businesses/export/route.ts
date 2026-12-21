@@ -33,6 +33,7 @@ export async function GET(req: Request) {
       location: {
         select: { city: true, locality: true, state: true, pinCode: true },
       },
+      owner: { select: { user: { select: { name: true } } } },
       doctors: { select: { name: true, specialization: true } },
     },
   });
