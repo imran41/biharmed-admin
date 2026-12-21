@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Search, ShieldCheck, UserCheck, UserX } from "lucide-react";
+import { Search, ShieldCheck, Trash2, UserCheck, UserX, X } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,6 +42,9 @@ export function AdminUsersModule({ onToast }: { onToast: (msg: string) => void }
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const [deleteTarget, setDeleteTarget] = useState<AdminUserRow | null>(null);
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const [summary, setSummary] = useState<UserSummary>({
     totalUsers: 0,
     patients: 0,
@@ -95,6 +98,38 @@ export function AdminUsersModule({ onToast }: { onToast: (msg: string) => void }
     }
     onToast(msg);
     loadUsers();
+  }
+
+  async function handlePermanentDelete(e: React.FormEvent) {
+    e.preventDefault();
+    if (!deleteTarget) return;
+    const expected = `delete ${deleteTarget.name}`.trim();
+    if (deleteConfirmInput.trim() !== expected) {
+      onToast(`Please type "${expected}" exactly to confirm.`);
+      return;
+    }
+
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/users/${deleteTarget.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmText: deleteConfirmInput.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        onToast(data.error || "Failed to delete user");
+      } else {
+        onToast(data.message || `Permanently deleted ${deleteTarget.name}`);
+        setDeleteTarget(null);
+        setDeleteConfirmInput("");
+        loadUsers();
+      }
+    } catch {
+      onToast("Network error while deleting user");
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -225,27 +260,39 @@ export function AdminUsersModule({ onToast }: { onToast: (msg: string) => void }
                         </Badge>
                       </td>
                       <td className="p-3 text-right">
-                        <Button
-                          size="sm"
-                          variant={u.isActive ? "outline" : "teal"}
-                          onClick={() =>
-                            updateUser(
-                              u.id,
-                              { isActive: !u.isActive },
-                              u.isActive ? "User suspended" : "User activated"
-                            )
-                          }
-                        >
-                          {u.isActive ? (
-                            <>
-                              <UserX className="h-3.5 w-3.5" /> Suspend
-                            </>
-                          ) : (
-                            <>
-                              <UserCheck className="h-3.5 w-3.5" /> Activate
-                            </>
-                          )}
-                        </Button>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <Button
+                            size="sm"
+                            variant={u.isActive ? "outline" : "teal"}
+                            onClick={() =>
+                              updateUser(
+                                u.id,
+                                { isActive: !u.isActive },
+                                u.isActive ? "User suspended" : "User activated"
+                              )
+                            }
+                          >
+                            {u.isActive ? (
+                              <>
+                                <UserX className="h-3.5 w-3.5" /> Suspend
+                              </>
+                            ) : (
+                              <>
+                                <UserCheck className="h-3.5 w-3.5" /> Activate
+                              </>
+                            )}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => {
+                              setDeleteTarget(u);
+                              setDeleteConfirmInput("");
+                            }}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Delete
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -281,6 +328,85 @@ export function AdminUsersModule({ onToast }: { onToast: (msg: string) => void }
           )}
         </CardContent>
       </Card>
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-rose-700">
+                  Permanently Delete User
+                </h3>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  {deleteTarget.name} ({deleteTarget.email})
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close delete modal"
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setDeleteConfirmInput("");
+                }}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 space-y-1">
+              <p className="font-semibold">This action cannot be undone.</p>
+              <p>
+                This will permanently remove the user account and any owned business listings,
+                doctors, and reviews from the database.
+              </p>
+            </div>
+
+            <form onSubmit={handlePermanentDelete} className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  To confirm, type{" "}
+                  <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-bold text-rose-700">
+                    delete {deleteTarget.name}
+                  </code>
+                </label>
+                <Input
+                  required
+                  value={deleteConfirmInput}
+                  onChange={(e) => setDeleteConfirmInput(e.target.value)}
+                  placeholder={`delete ${deleteTarget.name}`}
+                  autoFocus
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setDeleteTarget(null);
+                    setDeleteConfirmInput("");
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="destructive"
+                  size="sm"
+                  disabled={
+                    deleting ||
+                    deleteConfirmInput.trim() !== `delete ${deleteTarget.name}`.trim()
+                  }
+                >
+                  {deleting ? "Deleting..." : "Permanently Delete"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
