@@ -51,6 +51,7 @@ export async function GET(req: Request) {
         owner: {
           select: {
             id: true,
+            companyName: true,
             user: { select: { id: true, name: true, email: true, phone: true } },
           },
         },
