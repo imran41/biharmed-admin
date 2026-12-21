@@ -10,6 +10,7 @@ import { BusinessType } from "@prisma/client";
 
 const createBusinessSchema = z.object({
   name: z.string().min(3).max(150),
+  doctorName: z.string().max(150).optional(),
   categoryId: z.string().min(1),
   locationId: z.string().optional(),
   manualLocation: z
@@ -272,11 +273,11 @@ export async function POST(req: Request) {
         approvedByName: isAutoApproved ? actorName : null,
         status: isAutoApproved ? "APPROVED" : "PENDING",
         isVerified: isAutoApproved,
-        ...(parsed.data.businessType === "DOCTOR"
+        ...(parsed.data.doctorName?.trim() || parsed.data.businessType === "DOCTOR"
           ? {
               doctors: {
                 create: {
-                  name: sanitizeText(parsed.data.name),
+                  name: sanitizeText(parsed.data.doctorName?.trim() || parsed.data.name),
                   specialization: cat?.name || "Specialist",
                   qualification: "MBBS",
                   consultationFee: parsed.data.consultationFeeMin ?? null,

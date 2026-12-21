@@ -190,6 +190,7 @@ export function AdminDashboardClient() {
   const [showCreateBiz, setShowCreateBiz] = useState(false);
   const [bizRefreshTrigger, setBizRefreshTrigger] = useState(0);
   const [bizName, setBizName] = useState("");
+  const [bizDoctorName, setBizDoctorName] = useState("");
   const [bizType, setBizType] = useState("DOCTOR");
   const [bizCatId, setBizCatId] = useState("");
   const [bizLocMode, setBizLocMode] = useState<"MANUAL" | "SAVED">("MANUAL");
@@ -272,6 +273,7 @@ export function AdminDashboardClient() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: bizName,
+        doctorName: bizDoctorName.trim() || undefined,
         categoryId: bizCatId,
         ...(bizLocMode === "MANUAL"
           ? {
@@ -302,6 +304,7 @@ export function AdminDashboardClient() {
       setShowCreateBiz(false);
       setBizRefreshTrigger((n) => n + 1);
       setBizName("");
+      setBizDoctorName("");
       setBizDesc("");
       setBizAddress("");
       setBizMapsUrl("");
@@ -537,7 +540,17 @@ export function AdminDashboardClient() {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleAdminCreateBusiness} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <Input required placeholder="Doctor / Clinic / Hospital Name *" value={bizName} onChange={(e) => setBizName(e.target.value)} />
+                  <Input
+                    placeholder="Doctor Name (e.g. Dr. R.K. Sinha)"
+                    value={bizDoctorName}
+                    onChange={(e) => setBizDoctorName(e.target.value)}
+                  />
+                  <Input
+                    required
+                    placeholder="Clinic / Hospital / Health Center Name *"
+                    value={bizName}
+                    onChange={(e) => setBizName(e.target.value)}
+                  />
                   <select value={bizType} onChange={(e) => setBizType(e.target.value)} className="h-10 rounded-lg border border-slate-300 px-3 text-sm">
                     <option value="DOCTOR">Individual Doctor</option>
                     <option value="CLINIC">Clinic</option>
