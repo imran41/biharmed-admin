@@ -31,7 +31,10 @@ export function AdminNavbar() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => signOut({ callbackUrl: "/login" })}
+                onClick={async () => {
+                  await signOut({ redirect: false });
+                  window.location.href = "/login";
+                }}
               >
                 <LogOut className="h-4 w-4" />
                 Sign Out
