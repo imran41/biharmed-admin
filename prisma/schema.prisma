@@ -680,7 +680,7 @@ model PlatformConfig {
   premiumPriceInr            Int      @default(400)
   currency                   String   @default("INR")
   grievanceOfficerName       String   @default("Grievance Officer (Draft)")
-  grievanceOfficerEmail      String   @default("grievance@biharmed.com")
+  grievanceOfficerEmail      String   @default("grievance@dizcura.in")
   grievanceResponseTime      String   @default("Within 48 business hours")
   analyticsEnabled           Boolean  @default(false)
   contentBlocklist           Json?

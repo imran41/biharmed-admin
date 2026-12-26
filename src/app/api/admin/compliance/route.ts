@@ -76,7 +76,7 @@ export async function GET() {
   return NextResponse.json({
     settings: {
       grievanceOfficerName: config?.grievanceOfficerName || "Dizcura Grievance Officer",
-      grievanceOfficerEmail: config?.grievanceOfficerEmail || "grievance@biharmed.com",
+      grievanceOfficerEmail: config?.grievanceOfficerEmail || "grievance@dizcura.in",
       grievanceResponseTime: config?.grievanceResponseTime || "Within 72 hours (max 30 days)",
       analyticsEnabled: config?.analyticsEnabled ?? false,
     },
@@ -141,14 +141,14 @@ export async function PATCH(request: NextRequest) {
         where: { id: "global" },
         update: {
           grievanceOfficerName: grievanceOfficerName || "Dizcura Grievance Officer",
-          grievanceOfficerEmail: grievanceOfficerEmail || "grievance@biharmed.com",
+          grievanceOfficerEmail: grievanceOfficerEmail || "grievance@dizcura.in",
           grievanceResponseTime: grievanceResponseTime || "Within 72 hours (max 30 days)",
           analyticsEnabled,
         },
         create: {
           id: "global",
           grievanceOfficerName: grievanceOfficerName || "Dizcura Grievance Officer",
-          grievanceOfficerEmail: grievanceOfficerEmail || "grievance@biharmed.com",
+          grievanceOfficerEmail: grievanceOfficerEmail || "grievance@dizcura.in",
           grievanceResponseTime: grievanceResponseTime || "Within 72 hours (max 30 days)",
           analyticsEnabled,
         },
