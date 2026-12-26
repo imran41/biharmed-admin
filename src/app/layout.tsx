@@ -23,12 +23,12 @@ export const viewport: Viewport = {
 
 function getAdminBaseUrl(): string {
   const raw = (process.env.NEXT_PUBLIC_APP_URL || "").trim();
-  if (!raw) return "https://admin.biharmed.com";
+  if (!raw) return "https://admin.dizcura.in";
   const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   try {
     return new URL(withProto).origin;
   } catch {
-    return "https://admin.biharmed.com";
+    return "https://admin.dizcura.in";
   }
 }
 
