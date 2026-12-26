@@ -17,9 +17,24 @@ export async function PATCH(
   const body = await req.json();
 
   if (body.type === "REVIEW") {
-    const updated = await prisma.review.update({
-      where: { id },
-      data: { status: body.status as ReviewStatus },
+    const updated = await prisma.$transaction(async (tx) => {
+      const rev = await tx.review.update({
+        where: { id },
+        data: { status: body.status as ReviewStatus },
+      });
+      const stats = await tx.review.aggregate({
+        where: { businessId: rev.businessId, status: "PUBLISHED" },
+        _avg: { rating: true },
+        _count: { rating: true },
+      });
+      await tx.business.update({
+        where: { id: rev.businessId },
+        data: {
+          averageRating: Math.round((stats._avg.rating || 0) * 10) / 10,
+          totalReviews: stats._count.rating,
+        },
+      });
+      return rev;
     });
     await logAudit({
       actorId: authCheck.session.user.id,

@@ -45,6 +45,7 @@ export async function GET() {
       orderBy: { createdAt: "desc" },
     }),
     prisma.review.findMany({
+      where: { status: { not: "REMOVED" } },
       include: {
         business: { select: { name: true } },
         user: { select: { name: true, email: true } },

@@ -858,7 +858,14 @@ export function AdminDashboardClient() {
 
       {tab === "reviews" && (
         <div className="space-y-3">
-          {reviews.map((r) => (
+          {reviews.length === 0 ? (
+            <Card>
+              <CardContent className="py-8 text-center text-sm text-slate-500">
+                No reviews to moderate.
+              </CardContent>
+            </Card>
+          ) : (
+            reviews.map((r) => (
             <Card key={r.id}>
               <CardContent className="pt-5 flex items-center justify-between gap-4">
                 <div>
@@ -882,7 +889,8 @@ export function AdminDashboardClient() {
                 </div>
               </CardContent>
             </Card>
-          ))}
+            ))
+          )}
         </div>
       )}
 
