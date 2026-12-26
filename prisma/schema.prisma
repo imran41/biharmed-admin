@@ -679,7 +679,7 @@ model PlatformConfig {
   premiumFeaturesEnabled     Boolean  @default(false)
   premiumPriceInr            Int      @default(400)
   currency                   String   @default("INR")
-  grievanceOfficerName       String   @default("Grievance Officer (Draft)")
+  grievanceOfficerName       String   @default("Dizcura Grievance Officer")
   grievanceOfficerEmail      String   @default("grievance@dizcura.in")
   grievanceResponseTime      String   @default("Within 48 business hours")
   analyticsEnabled           Boolean  @default(false)
