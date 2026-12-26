@@ -99,7 +99,7 @@ export default function AdminLoginPage() {
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="admin@meddial.in"
+                    placeholder="admin@dizcura.in"
                     className="pl-9"
                   />
                 </div>
@@ -136,20 +136,6 @@ export default function AdminLoginPage() {
             </form>
           </CardContent>
         </Card>
-
-        <div className="rounded-xl border border-[#14BEF0]/40 bg-white p-4 text-xs text-slate-700">
-          <p className="font-semibold text-[#28328C]">Demo Admin Account (Development Only)</p>
-          <button
-            type="button"
-            onClick={() => {
-              setIdentifier("admin@meddial.in");
-              setPassword("Admin@123");
-            }}
-            className="mt-2 rounded-lg border border-slate-200 bg-[#F5F7FA] px-3 py-1.5 font-medium text-[#28328C] hover:bg-slate-200 cursor-pointer"
-          >
-            Fill Demo Admin (admin@meddial.in)
-          </button>
-        </div>
       </div>
     </div>
   );
