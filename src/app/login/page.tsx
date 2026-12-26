@@ -99,7 +99,7 @@ export default function AdminLoginPage() {
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="admin@dizcura.in"
+                    placeholder="Enter admin email"
                     className="pl-9"
                   />
                 </div>
