@@ -437,7 +437,7 @@ export function AdminDashboardClient() {
         <aside className="w-full shrink-0 lg:w-64">
           <div className="sticky top-20 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs space-y-1">
             <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              BiharMed Admin
+              Dizcura Admin
             </p>
             {sidebarItems.map((item) => {
               const Icon = item.icon;

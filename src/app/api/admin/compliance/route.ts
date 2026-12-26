@@ -75,7 +75,7 @@ export async function GET() {
 
   return NextResponse.json({
     settings: {
-      grievanceOfficerName: config?.grievanceOfficerName || "BiharMed Grievance Officer",
+      grievanceOfficerName: config?.grievanceOfficerName || "Dizcura Grievance Officer",
       grievanceOfficerEmail: config?.grievanceOfficerEmail || "grievance@biharmed.com",
       grievanceResponseTime: config?.grievanceResponseTime || "Within 72 hours (max 30 days)",
       analyticsEnabled: config?.analyticsEnabled ?? false,
@@ -140,14 +140,14 @@ export async function PATCH(request: NextRequest) {
       const updated = await prisma.platformConfig.upsert({
         where: { id: "global" },
         update: {
-          grievanceOfficerName: grievanceOfficerName || "BiharMed Grievance Officer",
+          grievanceOfficerName: grievanceOfficerName || "Dizcura Grievance Officer",
           grievanceOfficerEmail: grievanceOfficerEmail || "grievance@biharmed.com",
           grievanceResponseTime: grievanceResponseTime || "Within 72 hours (max 30 days)",
           analyticsEnabled,
         },
         create: {
           id: "global",
-          grievanceOfficerName: grievanceOfficerName || "BiharMed Grievance Officer",
+          grievanceOfficerName: grievanceOfficerName || "Dizcura Grievance Officer",
           grievanceOfficerEmail: grievanceOfficerEmail || "grievance@biharmed.com",
           grievanceResponseTime: grievanceResponseTime || "Within 72 hours (max 30 days)",
           analyticsEnabled,

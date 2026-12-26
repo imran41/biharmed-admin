@@ -161,7 +161,7 @@ export async function getPlatformSubscriptionState() {
 
 /**
  * Backend entitlement check.
- * When premiumPlanEnabled or premiumFeaturesEnabled is OFF, BiharMed runs as a
+ * When premiumPlanEnabled or premiumFeaturesEnabled is OFF, Dizcura runs as a
  * completely free platform and does not block existing free features.
  */
 export async function checkBusinessEntitlement(

@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "BiharMed Admin Console",
-    short_name: "BiharMed Admin",
+    name: "Dizcura Admin Console",
+    short_name: "Dizcura Admin",
     description:
-      "Administration portal for managing BiharMed healthcare listings, doctors, enquiries, and appointments.",
+      "Administration portal for managing Dizcura healthcare listings, doctors, enquiries, and appointments.",
     start_url: "/",
     display: "standalone",
     background_color: "#F5F7FA",

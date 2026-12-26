@@ -13,7 +13,7 @@ async function sendEmail(to: string[], subject: string, text: string): Promise<b
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: process.env.EMAIL_FROM || "BiharMed <noreply@biharmed.com>",
+          from: process.env.EMAIL_FROM || "Dizcura <noreply@biharmed.com>",
           to,
           subject,
           text,
@@ -36,7 +36,7 @@ async function sendEmail(to: string[], subject: string, text: string): Promise<b
         },
       });
       await transporter.sendMail({
-        from: `BiharMed <${process.env.GMAIL_USER}>`,
+        from: `Dizcura <${process.env.GMAIL_USER}>`,
         to: to.join(", "),
         subject,
         text,
@@ -104,7 +104,7 @@ export async function sendAppointmentStatusEmail(params: {
 }) {
   if (!params.toEmail) return false;
 
-  const subject = `BiharMed: Appointment ${params.statusLabel} - ${params.businessName}`;
+  const subject = `Dizcura: Appointment ${params.statusLabel} - ${params.businessName}`;
   const text = [
     `Hello ${params.customerName},`,
     ``,
@@ -112,7 +112,7 @@ export async function sendAppointmentStatusEmail(params: {
     params.slotFormatted ? `Scheduled Slot (IST): ${params.slotFormatted} (5-min)` : null,
     `Booking ID: ${params.bookingId}`,
     ``,
-    `Thank you for using BiharMed.`,
+    `Thank you for using Dizcura.`,
   ]
     .filter((l) => l !== null)
     .join("\n");

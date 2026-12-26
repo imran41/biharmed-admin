@@ -33,8 +33,8 @@ function getAdminBaseUrl(): string {
 }
 
 export const metadata: Metadata = {
-  title: "BiharMed Admin Console",
-  description: "Standalone administration portal for BiharMed Healthcare Directory.",
+  title: "Dizcura Admin Console",
+  description: "Standalone administration portal for Dizcura Healthcare Directory.",
   metadataBase: new URL(getAdminBaseUrl()),
   alternates: {
     canonical: "/",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "BiharMed Admin",
+    title: "Dizcura Admin",
   },
   icons: {
     icon: "/biharmed-icon.png",
@@ -69,7 +69,7 @@ export default function RootLayout({
           <AdminNavbar />
           <main className="flex-1">{children}</main>
           <footer className="bg-[#28328C] py-4 text-center text-xs text-blue-100">
-            BiharMed Administration Portal • Restricted Access
+            Dizcura Administration Portal • Restricted Access
           </footer>
         </Providers>
       </body>

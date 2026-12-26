@@ -14,7 +14,7 @@ export function AdminNavbar() {
         <Link href="/" className="flex items-center gap-2.5">
           <img
             src="/biharmed-logo.png"
-            alt="BiharMed"
+            alt="Dizcura"
             className="h-11 w-auto object-contain"
           />
           <span className="rounded bg-[#28328C] px-2 py-0.5 text-[10px] font-semibold text-white">

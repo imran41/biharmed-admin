@@ -78,7 +78,7 @@ export async function GET(req: Request) {
     ];
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "BiharMed Listings");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Dizcura Listings");
     const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
 
     return new NextResponse(buffer, {
