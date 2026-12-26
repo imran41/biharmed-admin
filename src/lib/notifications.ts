@@ -4,20 +4,22 @@ async function sendEmail(to: string[], subject: string, text: string): Promise<b
   if (to.length === 0) return false;
 
   // 1. Zoho Mail SMTP (e.g. info@dizcura.in)
-  if (process.env.ZOHO_USER && process.env.ZOHO_APP_PASSWORD) {
+  const zohoUser = process.env.ZOHO_USER?.trim();
+  const zohoPass = process.env.ZOHO_APP_PASSWORD?.trim();
+  if (zohoUser && zohoPass) {
     try {
       const port = Number(process.env.ZOHO_SMTP_PORT || 465);
       const transporter = nodemailer.createTransport({
-        host: process.env.ZOHO_SMTP_HOST || "smtp.zoho.in",
+        host: process.env.ZOHO_SMTP_HOST?.trim() || "smtp.zoho.in",
         port,
         secure: port === 465,
         auth: {
-          user: process.env.ZOHO_USER,
-          pass: process.env.ZOHO_APP_PASSWORD,
+          user: zohoUser,
+          pass: zohoPass,
         },
       });
       await transporter.sendMail({
-        from: process.env.EMAIL_FROM || `Dizcura <${process.env.ZOHO_USER}>`,
+        from: `Dizcura <${zohoUser}>`,
         to: to.join(", "),
         subject,
         text,
