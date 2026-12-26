@@ -3,7 +3,32 @@ import nodemailer from "nodemailer";
 async function sendEmail(to: string[], subject: string, text: string): Promise<boolean> {
   if (to.length === 0) return false;
 
-  // 1. Resend (recommended once biharmed.com domain is verified)
+  // 1. Zoho Mail SMTP (e.g. info@dizcura.in)
+  if (process.env.ZOHO_USER && process.env.ZOHO_APP_PASSWORD) {
+    try {
+      const port = Number(process.env.ZOHO_SMTP_PORT || 465);
+      const transporter = nodemailer.createTransport({
+        host: process.env.ZOHO_SMTP_HOST || "smtp.zoho.in",
+        port,
+        secure: port === 465,
+        auth: {
+          user: process.env.ZOHO_USER,
+          pass: process.env.ZOHO_APP_PASSWORD,
+        },
+      });
+      await transporter.sendMail({
+        from: process.env.EMAIL_FROM || `Dizcura <${process.env.ZOHO_USER}>`,
+        to: to.join(", "),
+        subject,
+        text,
+      });
+      return true;
+    } catch (err) {
+      console.error("Zoho SMTP email error:", err);
+    }
+  }
+
+  // 2. Resend (optional)
   if (process.env.RESEND_API_KEY) {
     try {
       const res = await fetch("https://api.resend.com/emails", {
