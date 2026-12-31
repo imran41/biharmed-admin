@@ -1,10 +1,40 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, X } from "lucide-react";
+import { Pencil, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { INDIA_STATES, INDIA_DISTRICTS_BY_STATE } from "@/lib/india-locations";
+
+async function fileToCompressedDataUrl(file: File, maxSize = 512): Promise<string> {
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Please select a JPG, PNG, or WebP image.");
+  }
+  const rawUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Failed to read image file."));
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Invalid image file."));
+    image.src = rawUrl;
+  });
+
+  const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+  const width = Math.max(1, Math.round(img.width * scale));
+  const height = Math.max(1, Math.round(img.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return rawUrl;
+  ctx.drawImage(img, 0, 0, width, height);
+  return canvas.toDataURL("image/webp", 0.85);
+}
 
 export interface EditableDoctorItem {
   id?: string;
@@ -159,22 +189,51 @@ export function EditProfileModal({
 
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-medium text-slate-700">
-              Profile Picture / Clinic Logo URL (optional)
+              Profile Picture / Clinic Logo (optional)
             </label>
-            <div className="flex items-center gap-3">
-              {logoUrl.trim() && (
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+              {logoUrl.trim() ? (
                 <img
                   src={logoUrl.trim()}
                   alt="Preview"
-                  className="h-10 w-10 rounded-lg border border-slate-200 object-cover shrink-0"
+                  className="h-12 w-12 rounded-lg border border-slate-200 object-cover shrink-0 bg-white"
                 />
+              ) : (
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white text-slate-400">
+                  <Upload className="h-4 w-4" />
+                </div>
               )}
-              <Input
-                type="url"
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                placeholder="https://example.com/doctor-photo.jpg"
-              />
+              <div className="flex-1 min-w-[180px]">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const compressed = await fileToCompressedDataUrl(file);
+                      setLogoUrl(compressed);
+                    } catch (err) {
+                      onSaved(err instanceof Error ? err.message : "Failed to load image");
+                    }
+                  }}
+                  className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-[#28328C] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#1e266d] cursor-pointer"
+                />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Upload JPG, PNG, or WebP from your device.
+                </p>
+              </div>
+              {logoUrl.trim() && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setLogoUrl("")}
+                  className="text-xs text-rose-600 hover:text-rose-700"
+                >
+                  Remove
+                </Button>
+              )}
             </div>
           </div>
 
@@ -445,9 +504,9 @@ export function EditProfileModal({
                     </div>
                     <div className="sm:col-span-3">
                       <label className="mb-1 block text-[11px] font-medium text-slate-600">
-                        Doctor Photo URL (optional)
+                        Doctor Photo (optional)
                       </label>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {doc.photoUrl.trim() && (
                           <img
                             src={doc.photoUrl.trim()}
@@ -455,18 +514,42 @@ export function EditProfileModal({
                             className="h-9 w-9 rounded-full border border-slate-200 object-cover shrink-0"
                           />
                         )}
-                        <Input
-                          type="url"
-                          value={doc.photoUrl}
-                          onChange={(e) =>
-                            setDoctors((prev) =>
-                              prev.map((item, i) =>
-                                i === idx ? { ...item, photoUrl: e.target.value } : item
-                              )
-                            )
-                          }
-                          placeholder="https://example.com/doctor-avatar.jpg"
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            try {
+                              const compressed = await fileToCompressedDataUrl(file);
+                              setDoctors((prev) =>
+                                prev.map((item, i) =>
+                                  i === idx ? { ...item, photoUrl: compressed } : item
+                                )
+                              );
+                            } catch (err) {
+                              onSaved(err instanceof Error ? err.message : "Failed to load image");
+                            }
+                          }}
+                          className="block flex-1 min-w-[160px] text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-slate-200 file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-slate-800 hover:file:bg-slate-300 cursor-pointer"
                         />
+                        {doc.photoUrl.trim() && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() =>
+                              setDoctors((prev) =>
+                                prev.map((item, i) =>
+                                  i === idx ? { ...item, photoUrl: "" } : item
+                                )
+                              )
+                            }
+                            className="h-7 px-2 text-[11px] text-rose-600"
+                          >
+                            Remove
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </div>
