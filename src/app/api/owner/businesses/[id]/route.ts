@@ -275,5 +275,53 @@ export async function PATCH(
     },
   });
 
+  if (Array.isArray(body.doctors)) {
+    for (const doc of body.doctors) {
+      const parsedExp = Math.max(0, Math.min(80, Math.floor(Number(doc.experienceYears) || 0)));
+      const parsedFee =
+        doc.consultationFee !== undefined && doc.consultationFee !== "" && doc.consultationFee !== null
+          ? Math.max(0, Math.floor(Number(doc.consultationFee) || 0))
+          : null;
+      if (doc.id) {
+        const existingDoc = await prisma.doctor.findFirst({
+          where: { id: String(doc.id), businessId: id },
+        });
+        if (existingDoc) {
+          await prisma.doctor.update({
+            where: { id: existingDoc.id },
+            data: {
+              name: doc.name ? sanitizeText(String(doc.name)) : existingDoc.name,
+              specialization: doc.specialization
+                ? sanitizeText(String(doc.specialization))
+                : existingDoc.specialization,
+              qualification: doc.qualification
+                ? sanitizeText(String(doc.qualification))
+                : existingDoc.qualification,
+              experienceYears: parsedExp,
+              registrationNumber: doc.registrationNumber
+                ? sanitizeText(String(doc.registrationNumber))
+                : null,
+              consultationFee: parsedFee,
+            },
+          });
+        }
+      } else if (doc.name && doc.specialization && doc.qualification) {
+        await prisma.doctor.create({
+          data: {
+            businessId: id,
+            name: sanitizeText(String(doc.name)),
+            specialization: sanitizeText(String(doc.specialization)),
+            qualification: sanitizeText(String(doc.qualification)),
+            experienceYears: parsedExp,
+            registrationNumber: doc.registrationNumber
+              ? sanitizeText(String(doc.registrationNumber))
+              : null,
+            consultationFee: parsedFee,
+          },
+        });
+      }
+    }
+  }
+
   return NextResponse.json({ business: updated });
 }

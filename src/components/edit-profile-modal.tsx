@@ -6,6 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { INDIA_STATES, INDIA_DISTRICTS_BY_STATE } from "@/lib/india-locations";
 
+export interface EditableDoctorItem {
+  id?: string;
+  name: string;
+  specialization: string;
+  qualification?: string;
+  experienceYears?: number;
+  registrationNumber?: string | null;
+  consultationFee?: number | null;
+}
+
 export interface EditableAdminBusiness {
   id: string;
   name: string;
@@ -21,6 +31,7 @@ export interface EditableAdminBusiness {
     locality: string;
     pinCode: string;
   };
+  doctors?: EditableDoctorItem[];
 }
 
 export function EditProfileModal({
@@ -46,6 +57,27 @@ export function EditProfileModal({
   const [addressLine1, setAddressLine1] = useState(business.addressLine1 || "");
   const [googleMapsUrl, setGoogleMapsUrl] = useState("");
   const [description, setDescription] = useState(business.description || "");
+  const [doctors, setDoctors] = useState<
+    {
+      id?: string;
+      name: string;
+      specialization: string;
+      qualification: string;
+      experienceYears: string;
+      registrationNumber: string;
+      consultationFee: string;
+    }[]
+  >(() =>
+    (business.doctors || []).map((d) => ({
+      id: d.id,
+      name: d.name || "",
+      specialization: d.specialization || "",
+      qualification: d.qualification || "MBBS",
+      experienceYears: String(d.experienceYears ?? 0),
+      registrationNumber: d.registrationNumber || "",
+      consultationFee: d.consultationFee != null ? String(d.consultationFee) : "",
+    }))
+  );
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -70,6 +102,19 @@ export function EditProfileModal({
             locality,
             pinCode,
           },
+          doctors: doctors
+            .filter((d) => d.name.trim() && d.specialization.trim())
+            .map((d) => ({
+              id: d.id,
+              name: d.name.trim(),
+              specialization: d.specialization.trim(),
+              qualification: d.qualification.trim() || "MBBS",
+              experienceYears: Number(d.experienceYears || 0),
+              registrationNumber: d.registrationNumber.trim() || null,
+              consultationFee: d.consultationFee.trim()
+                ? Number(d.consultationFee)
+                : null,
+            })),
         }),
       });
       const data = await res.json();
@@ -227,6 +272,152 @@ export function EditProfileModal({
               onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded-lg border border-slate-300 p-3 text-sm"
             />
+          </div>
+
+          <div className="sm:col-span-2 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#28328C]">
+                Doctors &amp; Experience ({doctors.length})
+              </h3>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setDoctors((prev) => [
+                    ...prev,
+                    {
+                      name: "",
+                      specialization: "",
+                      qualification: "MBBS",
+                      experienceYears: "0",
+                      registrationNumber: "",
+                      consultationFee: feeMin || "",
+                    },
+                  ])
+                }
+              >
+                + Add Doctor
+              </Button>
+            </div>
+            {doctors.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                No doctors listed yet. Click &ldquo;+ Add Doctor&rdquo; to add one.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {doctors.map((doc, idx) => (
+                  <div
+                    key={doc.id || `new-${idx}`}
+                    className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-white p-3 sm:grid-cols-3"
+                  >
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                        Doctor Name *
+                      </label>
+                      <Input
+                        required
+                        value={doc.name}
+                        onChange={(e) =>
+                          setDoctors((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, name: e.target.value } : item
+                            )
+                          )
+                        }
+                        placeholder="Dr. Name"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                        Specialization *
+                      </label>
+                      <Input
+                        required
+                        value={doc.specialization}
+                        onChange={(e) =>
+                          setDoctors((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, specialization: e.target.value } : item
+                            )
+                          )
+                        }
+                        placeholder="e.g. Dentists, Physicians"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                        Qualification *
+                      </label>
+                      <Input
+                        required
+                        value={doc.qualification}
+                        onChange={(e) =>
+                          setDoctors((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, qualification: e.target.value } : item
+                            )
+                          )
+                        }
+                        placeholder="e.g. MBBS, BDS, MD"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                        Experience (Years)
+                      </label>
+                      <Input
+                        type="number"
+                        min={0}
+                        max={80}
+                        value={doc.experienceYears}
+                        onChange={(e) =>
+                          setDoctors((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, experienceYears: e.target.value } : item
+                            )
+                          )
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                        Registration No. (optional)
+                      </label>
+                      <Input
+                        value={doc.registrationNumber}
+                        onChange={(e) =>
+                          setDoctors((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, registrationNumber: e.target.value } : item
+                            )
+                          )
+                        }
+                        placeholder="e.g. MCI / State Reg"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                        Fee (INR, optional)
+                      </label>
+                      <Input
+                        type="number"
+                        min={0}
+                        value={doc.consultationFee}
+                        onChange={(e) =>
+                          setDoctors((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, consultationFee: e.target.value } : item
+                            )
+                          )
+                        }
+                        placeholder="e.g. 500"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="sm:col-span-2 flex justify-end gap-2 pt-2 border-t border-slate-200">
