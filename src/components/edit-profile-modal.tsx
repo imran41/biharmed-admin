@@ -13,12 +13,14 @@ export interface EditableDoctorItem {
   qualification?: string;
   experienceYears?: number;
   registrationNumber?: string | null;
+  photoUrl?: string | null;
   consultationFee?: number | null;
 }
 
 export interface EditableAdminBusiness {
   id: string;
   name: string;
+  logoUrl?: string | null;
   phone: string;
   whatsappNumber?: string | null;
   description?: string;
@@ -44,6 +46,7 @@ export function EditProfileModal({
   onSaved: (msg: string) => void;
 }) {
   const [name, setName] = useState(business.name);
+  const [logoUrl, setLogoUrl] = useState(business.logoUrl || "");
   const [phone, setPhone] = useState(business.phone);
   const [whatsappNumber, setWhatsappNumber] = useState(business.whatsappNumber || "");
   const [feeMin, setFeeMin] = useState(String(business.consultationFeeMin ?? 500));
@@ -65,6 +68,7 @@ export function EditProfileModal({
       qualification: string;
       experienceYears: string;
       registrationNumber: string;
+      photoUrl: string;
       consultationFee: string;
     }[]
   >(() =>
@@ -75,6 +79,7 @@ export function EditProfileModal({
       qualification: d.qualification || "MBBS",
       experienceYears: String(d.experienceYears ?? 0),
       registrationNumber: d.registrationNumber || "",
+      photoUrl: d.photoUrl || "",
       consultationFee: d.consultationFee != null ? String(d.consultationFee) : "",
     }))
   );
@@ -89,6 +94,7 @@ export function EditProfileModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
+          logoUrl: logoUrl.trim() || null,
           phone,
           whatsappNumber: whatsappNumber || null,
           consultationFeeMin: feeMin ? Number(feeMin) : undefined,
@@ -111,6 +117,7 @@ export function EditProfileModal({
               qualification: d.qualification.trim() || "MBBS",
               experienceYears: Number(d.experienceYears || 0),
               registrationNumber: d.registrationNumber.trim() || null,
+              photoUrl: d.photoUrl.trim() || null,
               consultationFee: d.consultationFee.trim()
                 ? Number(d.consultationFee)
                 : null,
@@ -148,6 +155,27 @@ export function EditProfileModal({
               Doctor / Clinic / Hospital Name *
             </label>
             <Input required value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Profile Picture / Clinic Logo URL (optional)
+            </label>
+            <div className="flex items-center gap-3">
+              {logoUrl.trim() && (
+                <img
+                  src={logoUrl.trim()}
+                  alt="Preview"
+                  className="h-10 w-10 rounded-lg border border-slate-200 object-cover shrink-0"
+                />
+              )}
+              <Input
+                type="url"
+                value={logoUrl}
+                onChange={(e) => setLogoUrl(e.target.value)}
+                placeholder="https://example.com/doctor-photo.jpg"
+              />
+            </div>
           </div>
 
           <div>
@@ -292,6 +320,7 @@ export function EditProfileModal({
                       qualification: "MBBS",
                       experienceYears: "0",
                       registrationNumber: "",
+                      photoUrl: "",
                       consultationFee: feeMin || "",
                     },
                   ])
@@ -413,6 +442,32 @@ export function EditProfileModal({
                         }
                         placeholder="e.g. 500"
                       />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                        Doctor Photo URL (optional)
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {doc.photoUrl.trim() && (
+                          <img
+                            src={doc.photoUrl.trim()}
+                            alt={doc.name || "Doctor"}
+                            className="h-9 w-9 rounded-full border border-slate-200 object-cover shrink-0"
+                          />
+                        )}
+                        <Input
+                          type="url"
+                          value={doc.photoUrl}
+                          onChange={(e) =>
+                            setDoctors((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, photoUrl: e.target.value } : item
+                              )
+                            )
+                          }
+                          placeholder="https://example.com/doctor-avatar.jpg"
+                        />
+                      </div>
                     </div>
                   </div>
                 ))}
