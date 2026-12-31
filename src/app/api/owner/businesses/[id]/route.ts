@@ -60,6 +60,51 @@ export async function PATCH(
     return NextResponse.json({ doctor }, { status: 201 });
   }
 
+  if (body.action === "UPDATE_DOCTOR") {
+    const doctorId = String(body.doctorId || "");
+    if (!doctorId) {
+      return NextResponse.json({ error: "doctorId is required" }, { status: 400 });
+    }
+    const existingDoctor = await prisma.doctor.findFirst({
+      where: { id: doctorId, businessId: id },
+    });
+    if (!existingDoctor) {
+      return NextResponse.json({ error: "Doctor not found" }, { status: 404 });
+    }
+    const parsedExp =
+      body.experienceYears !== undefined && body.experienceYears !== ""
+        ? Math.max(0, Math.min(80, Math.floor(Number(body.experienceYears) || 0)))
+        : existingDoctor.experienceYears;
+    const parsedFee =
+      body.consultationFee !== undefined
+        ? body.consultationFee === "" || body.consultationFee === null
+          ? null
+          : Math.max(0, Math.floor(Number(body.consultationFee) || 0))
+        : existingDoctor.consultationFee;
+
+    const doctor = await prisma.doctor.update({
+      where: { id: existingDoctor.id },
+      data: {
+        name: body.name ? sanitizeText(body.name) : existingDoctor.name,
+        specialization: body.specialization
+          ? sanitizeText(body.specialization)
+          : existingDoctor.specialization,
+        qualification: body.qualification
+          ? sanitizeText(body.qualification)
+          : existingDoctor.qualification,
+        experienceYears: parsedExp,
+        registrationNumber:
+          body.registrationNumber !== undefined
+            ? body.registrationNumber
+              ? sanitizeText(body.registrationNumber)
+              : null
+            : existingDoctor.registrationNumber,
+        consultationFee: parsedFee,
+      },
+    });
+    return NextResponse.json({ doctor });
+  }
+
   if (body.action === "ADD_BRANCH") {
     const branch = await prisma.businessBranch.create({
       data: {

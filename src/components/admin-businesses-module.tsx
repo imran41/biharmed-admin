@@ -41,6 +41,8 @@ interface DoctorItem {
   name: string;
   specialization: string;
   qualification: string;
+  experienceYears?: number;
+  registrationNumber?: string | null;
   consultationFee: number | null;
   isVerified: boolean;
 }
@@ -1323,7 +1325,9 @@ export function AdminBusinessesModule({
                         onClick={() => {
                           const name = window.prompt("Doctor Name:");
                           const spec = window.prompt("Specialization:");
-                          const qual = window.prompt("Qualification (e.g. MBBS, MD):");
+                          const qual = window.prompt("Qualification (e.g. MBBS, BDS, MD):");
+                          const expStr = window.prompt("Experience (Years):", "0");
+                          const feeStr = window.prompt("Consultation Fee (₹, optional):", "");
                           if (name && spec && qual) {
                             onListingDetailAction(
                               detailBusiness.id,
@@ -1332,6 +1336,8 @@ export function AdminBusinessesModule({
                                 name,
                                 specialization: spec,
                                 qualification: qual,
+                                experienceYears: Number(expStr || 0),
+                                consultationFee: feeStr ? Number(feeStr) : null,
                               },
                               "Doctor added!"
                             ).then(() => openDetail(detailBusiness.id));
@@ -1383,6 +1389,84 @@ export function AdminBusinessesModule({
                       </strong>
                     </div>
                   </div>
+                </div>
+
+                {/* Doctors & Specialists */}
+                <div className="space-y-2 rounded-xl border border-slate-200 p-4">
+                  <h3 className="font-semibold text-[#28328C]">
+                    Doctors & Specialists ({detailBusiness.doctors.length})
+                  </h3>
+                  {detailBusiness.doctors.length === 0 ? (
+                    <p className="text-xs text-slate-500">
+                      No doctors added yet. Use &ldquo;+ Add Doctor&rdquo; above.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {detailBusiness.doctors.map((doc) => (
+                        <div
+                          key={doc.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                        >
+                          <div>
+                            <p className="font-semibold text-[#28328C]">
+                              {doc.name}{" "}
+                              <span className="font-normal text-slate-500">
+                                ({doc.qualification} • {doc.specialization})
+                              </span>
+                            </p>
+                            <p className="text-slate-600">
+                              {doc.experienceYears ?? 0} yrs exp.
+                              {doc.consultationFee ? ` • Fee: ₹${doc.consultationFee}` : ""}
+                              {doc.registrationNumber ? ` • Reg: ${doc.registrationNumber}` : ""}
+                            </p>
+                          </div>
+                          {onListingDetailAction && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                const name = window.prompt("Doctor Name:", doc.name);
+                                if (!name) return;
+                                const spec = window.prompt("Specialization:", doc.specialization);
+                                if (!spec) return;
+                                const qual = window.prompt("Qualification (e.g. MBBS, BDS, MD):", doc.qualification);
+                                if (!qual) return;
+                                const expStr = window.prompt(
+                                  "Experience (Years):",
+                                  String(doc.experienceYears ?? 0)
+                                );
+                                if (expStr === null) return;
+                                const regNo = window.prompt(
+                                  "Registration Number (optional):",
+                                  doc.registrationNumber || ""
+                                );
+                                const feeStr = window.prompt(
+                                  "Consultation Fee (₹, optional):",
+                                  doc.consultationFee != null ? String(doc.consultationFee) : ""
+                                );
+                                onListingDetailAction(
+                                  detailBusiness.id,
+                                  {
+                                    action: "UPDATE_DOCTOR",
+                                    doctorId: doc.id,
+                                    name,
+                                    specialization: spec,
+                                    qualification: qual,
+                                    experienceYears: Number(expStr || 0),
+                                    registrationNumber: regNo || "",
+                                    consultationFee: feeStr ? Number(feeStr) : null,
+                                  },
+                                  "Doctor updated!"
+                                ).then(() => openDetail(detailBusiness.id));
+                              }}
+                            >
+                              Edit
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Activity & Approval History Timeline */}
